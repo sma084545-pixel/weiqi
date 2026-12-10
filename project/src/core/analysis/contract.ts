@@ -45,3 +45,17 @@ export function makeReviewRequest(game:GameState,reviewIndex:number,positionId:s
   if(!Number.isInteger(reviewIndex)||reviewIndex<0||reviewIndex>game.moves.length)throw Error('INVALID_REVIEW_INDEX');
   return {schemaVersion:1,positionId,game:{setup:game.setup,komi:game.komi,events:game.moves},reviewIndex};
 }
+
+/** The existing service validates a complete record but searches only through reviewIndex.
+ * Close the transport copy after the selected prefix. These suffix events never enter a saved game.
+ */
+export function makeVariationReviewRequest(game: GameState, reviewIndex: number, positionId: string): ReviewAnalysisRequest {
+  if (game.mode !== 'full-game' || !Number.isInteger(reviewIndex) || reviewIndex < 0 || reviewIndex > game.moves.length) {
+    throw Error('INVALID_REVIEW_INDEX');
+  }
+  const selected = game.undoStack[reviewIndex] ?? game;
+  const events = game.moves.slice(0, reviewIndex);
+  if (selected.phase === 'scoring') events.push({type: 'resume', requestedBy: selected.toPlay});
+  if (selected.phase !== 'finished') events.push({type: 'resign', color: selected.toPlay});
+  return {schemaVersion: 1, positionId, game: {setup: game.setup, komi: game.komi, events}, reviewIndex};
+}

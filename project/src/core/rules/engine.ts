@@ -54,6 +54,13 @@ export function resign(input:GameState,color:Color):Result<Trial>{return attempt
 });}
 export function undo(input:GameState):Result<GameState>{return attempt(()=>{const s=stateInput(input),previous=s.undoStack.at(-1);if(!previous)fail('NOTHING_TO_UNDO');return seal({...s,...previous,undoStack:s.undoStack.slice(0,-1),redoStack:[...s.redoStack,snapshot(s)],revision:revision(s)});});}
 export function redo(input:GameState):Result<GameState>{return attempt(()=>{const s=stateInput(input),next=s.redoStack.at(-1);if(!next)fail('NOTHING_TO_REDO');return seal({...s,...next,undoStack:[...s.undoStack,snapshot(s)],redoStack:s.redoStack.slice(0,-1),revision:revision(s)});});}
+/** Immutable effective path through one accepted event, with no inherited redo. */
+export function historyPrefix(input:GameState,index:number):Result<GameState>{return attempt(()=>{
+ const s=stateInput(input);
+ if(!Number.isInteger(index)||index<0||index>s.moves.length)fail('INVALID_ARGUMENT','/index');
+ if(index===s.moves.length&&!s.redoStack.length)return s;
+ return seal({...s,...(s.undoStack[index]??snapshot(s)),undoStack:s.undoStack.slice(0,index),redoStack:[]});
+});}
 export function resumePlay(input:GameState,requestedBy:Color):Result<GameState>{return attempt(()=>{
  const s=stateInput(input);checkColor(requestedBy);if(s.mode!=='full-game')fail('WRONG_MODE','/mode');if(s.phase!=='scoring')fail('NOT_SCORING','/phase');
  return push(s,{type:'resume',requestedBy},{consecutivePasses:0,phase:'playing',agreement:null,result:null});
@@ -89,10 +96,12 @@ function replayEvent(s:GameState,e:GameEvent):GameState {
   case 'confirm-score':return unwrap(confirmScore(s,e.agreement));
  }
 }
+export function applyRecordedEvent(input:GameState,event:GameEvent):Result<GameState>{return attempt(()=>replayEvent(stateInput(input),event)??fail('INVALID_ARGUMENT','/type'));}
 function compareSnapshot(expected:GameSnapshot,actual:GameSnapshot,path:string):void {
  for(const key of Object.keys(expected) as (keyof GameSnapshot)[])if(!equal(expected[key],actual[key]))fail('IMPORT_MISMATCH',`${path}/${key}`);
 }
 export function restoreGame(serialized:unknown):Result<GameState>{return attempt(()=>{
+ if(typeof serialized==='object'&&serialized!==null&&trusted.has(serialized))return serialized as GameState;
  // JSON normalization rejects cycles/BigInt and separates all externally held references.
  let text:string;try{text=typeof serialized==='string'?serialized:JSON.stringify(serialized);}catch{fail('IMPORT_MISMATCH','/');}
  if(typeof text!=='string')fail('IMPORT_MISMATCH','/');

@@ -13,7 +13,7 @@ import {useGuidedOpponent} from './opponent';
 import {useTeachingAnalysis} from './useTeachingAnalysis';
 import {DEFAULT_GUIDED_OPTIONS,FOCUS,type GuidedOptions,type GuidedPhase,type GuidedSession,type MoveObservation} from './types';
 
-export function useGuidedPlay(initialSession?:GuidedSession,storagePort?:StoragePort){
+export function useGuidedPlay(initialSession?:GuidedSession,storagePort?:StoragePort,onBranchChange?:(session:GuidedSession)=>void,branchSaving=false){
   const port=useMemo(()=>storagePort??browserStoragePort(),[storagePort]),store=useMemo(()=>createGuidedPlayStore(port),[port]),progressStore=useMemo(()=>createGuidedProgressStore(port),[port]);
   const [loaded]=useState(()=>initialSession?{ok:true as const,session:initialSession}:store.load());
   const [session,setSession]=useState<GuidedSession|null>(loaded.ok?loaded.session:null);
@@ -35,7 +35,7 @@ export function useGuidedPlay(initialSession?:GuidedSession,storagePort?:Storage
   const game=session?.match.game??null,options=session?.options??settings,focus=FOCUS[options.goal];
   const history=useGameHistory(game),viewing=history.viewingHistory||!!beforeView;
   const waiting=!!feedback?.awaiting;
-  const aiEnabled=!!game&&game.phase==='playing'&&game.toPlay!==options.humanColor&&!paused&&!waiting&&!viewing&&!modal;
+  const aiEnabled=!!game&&game.phase==='playing'&&game.toPlay!==options.humanColor&&!paused&&!waiting&&!viewing&&!modal&&!branchSaving;
   function commit(next:GuidedSession){latest.current=next;setSession(next);}
   function apply(result:FullGameFlowResult){const current=latest.current;if(!current)return false;const next=updateGuidedMatch(current,result);if(next){commit(next);setNotice('');return true;}setNotice(RULE_ERROR_ZH[!result.ok?result.error.code as keyof typeof RULE_ERROR_ZH:'INVALID_ARGUMENT']??'操作未完成，原棋局保持不变。');return false;}
   const opponent=useGuidedOpponent(game,options,aiEnabled,(reply,expected)=>{
@@ -50,13 +50,13 @@ export function useGuidedPlay(initialSession?:GuidedSession,storagePort?:Storage
     }else{setPaused(true);apply(result);}
   });
   useEffect(()=>{gate.current=false;},[game]);
-  useEffect(()=>{if(!session)return;const saved=store.save(session);if(!saved.ok)setNotice(saved.message);},[session,store]);
-  useEffect(()=>{if(!session||game?.phase!=='finished')return;const saved=progressStore.record(session);if(saved.ok)setCompleted(saved.value.completed.length);else setNotice(saved.message);},[session,game?.phase,progressStore]);
+  useEffect(()=>{if(!session)return;if(onBranchChange){onBranchChange(session);return;}const saved=store.save(session);if(!saved.ok)setNotice(saved.message);},[session,store,onBranchChange]);
+  useEffect(()=>{if(onBranchChange||!session||game?.phase!=='finished')return;const saved=progressStore.record(session);if(saved.ok)setCompleted(saved.value.completed.length);else setNotice(saved.message);},[session,game?.phase,progressStore,onBranchChange]);
   const analysisGame=beforeView??game;
   const analysisEnabled=!!analysisGame&&analysisGame.phase==='playing'&&analysisGame.toPlay===options.humanColor&&!modal&&(!history.viewingHistory||!!beforeView);
   const analysis=useTeachingAnalysis(analysisGame,focus,analysisEnabled);
   const hintLevel=hint?.game===analysisGame?hint.level:0;
-  const humanAllowed=!!game&&game.phase==='playing'&&game.toPlay===options.humanColor&&!viewing&&!modal;
+  const humanAllowed=!!game&&game.phase==='playing'&&game.toPlay===options.humanColor&&!viewing&&!modal&&!branchSaving;
   const stop=()=>{opponent.cancel();setPaused(true);};
   const clearTeaching=()=>{setFeedback(null);setAiExplanation('');setHint(null);hintRef.current=null;setBeforeView(null);setPending(null);};
   const play=(at:Coord|null,acceptRisk=false)=>{
@@ -110,7 +110,7 @@ export function useGuidedPlay(initialSession?:GuidedSession,storagePort?:Storage
   const phase:GuidedPhase=!game?'USER_THINKING':game.phase==='finished'?'GUIDED_PLAY_SUMMARY':viewing?'HISTORY':game.phase==='scoring'?'SCORING':waiting?'USER_MOVE_FEEDBACK':game.toPlay!==options.humanColor?'AI_THINKING':hintLevel>0?'USER_REQUESTED_HINT':aiExplanation?'AI_MOVE_EXPLANATION':'USER_THINKING';
   return {session,game,options,settings,setSettings,colorChoice,setColorChoice,focus,completed,notice,setNotice,paused,setPaused,feedback,aiExplanation,beforeView,pending,hintLevel,analysis,history,viewing,waiting,humanAllowed,phase,modal,setModal,incoming,setIncoming,opponent,showDanger:mutedOverlayGame!==game,
     start,play,travel,goTo,requestHint,hideHints,continueAfterFeedback,inspectBefore,stop,clearTeaching,newSetup,retryMoment,returnOriginal,restore,importText,confirmImport,apply,
-    save:()=>{if(session){const r=store.save(session);setNotice(r.ok?'辅助棋局与提示记录已保存到当前设备。':r.message);}},
+    save:()=>{if(session){if(onBranchChange){onBranchChange(session);return;}const r=store.save(session);setNotice(r.ok?'辅助棋局与提示记录已保存到当前设备。':r.message);}},
     confirmPending:()=>{if(pending&&pending.game===latest.current?.match.game)play(pending.at,true);},cancelPending:()=>{setPending(null);setNotice('');},
     visibleObservation:feedback&&feedback.after===game&&!history.viewingHistory?feedback.observation:null,
   };

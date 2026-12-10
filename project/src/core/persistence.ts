@@ -1,6 +1,12 @@
 import type {ContentDocument} from './content.generated';
 import {parseContent,validateContent,type ValidationIssue} from './validation';
-export interface StoragePort {getItem(key:string):string|null;setItem(key:string,value:string):void;removeItem(key:string):void}
+export interface StoragePort {
+  getItem(key:string):string|null;
+  setItem(key:string,value:string):void;
+  removeItem(key:string):void;
+  keys?(): Iterable<string>;
+  setItemIfCurrent?(key: string, expected: string | null, value: string): Promise<boolean>;
+}
 export type StoreResult<T>={ok:true;value:T}|{ok:false;issues:ValidationIssue[]};
 const storageError=():{ok:false;issues:ValidationIssue[]}=>({ok:false,issues:[{code:'STORAGE_UNAVAILABLE',path:'/',message:'本机保存不可用或空间不足；请保留当前内容，稍后重试。'}]});
 // Single document per key; no offline caching or automatic progress tracking in T00.

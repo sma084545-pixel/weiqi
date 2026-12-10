@@ -1,5 +1,5 @@
 /** Shared API 0.7.0; serialized content remains schemaVersion 1. */
-import type {Color,Coord,Size,StoneValue,Position,Move,GameState,ScoreAgreement,AreaScore,Marker} from '../content.generated';
+import type {Color,Coord,Size,StoneValue,Position,Move,GameEvent,GameState,ScoreAgreement,AreaScore,Marker} from '../content.generated';
 export type BoardMatrix=readonly (readonly StoneValue[])[];
 export type RuleErrorCode='NOT_YOUR_TURN'|'OUT_OF_BOUNDS'|'OCCUPIED'|'SUICIDE'|'SUPERKO'|'GAME_NOT_PLAYING'|'NOT_SCORING'|'NOTHING_TO_UNDO'|'NOTHING_TO_REDO'|'INVALID_SETUP'|'HISTORY_REQUIRED'|'IMPORT_MISMATCH'|'AGREEMENT_REQUIRED'|'INVALID_SCORING_MARKS'|'KOMI_LOCKED'|'WRONG_MODE'|'STALE_TRIAL'|'INVALID_BOARD'|'INVALID_ARGUMENT'|'EXPORT_TOO_LARGE';
 export type RuleError={code:RuleErrorCode;at?:Coord;field?:string};
@@ -19,6 +19,8 @@ export interface RulesEngine {
   resign(state:GameState,color:Color):Result<Trial>;
   undo(state:GameState):Result<GameState>;
   redo(state:GameState):Result<GameState>;
+  historyPrefix(state:GameState,index:number):Result<GameState>;
+  applyRecordedEvent(state:GameState,event:GameEvent):Result<GameState>;
   validateSetup(position:Position):Result<SetupValidation>;
   startGame(position:Position,options:{mode:'full-game'|'capture-first';komi:number;gameId:string}):Result<GameState>;
   resumePlay(state:GameState,requestedBy:Color):Result<GameState>;

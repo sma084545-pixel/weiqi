@@ -31,9 +31,42 @@ describe('history-preserving independent continuations',()=>{
   it.each([-1,1.2,999])('rejects invalid index %s without mutation',index=>{const g=start(),text=JSON.stringify(g);expect(()=>snapshotAt(g,index)).toThrow();expect(JSON.stringify(g)).toBe(text);});
 });
 describe('branch and review persistence are separate from original games',()=>{
-  it.each([5,9,13,19] as const)('guided branch %s-road with real setup and nonzero komi roundtrips',size=>{const {port,map}=memory();port.setItem(AI_SESSION_KEY,'original AI sentinel');port.setItem(GUIDED_SESSION_KEY,'original guided sentinel');let g=start(size,'W',[{row:0,col:0,color:'B'}]);const record=openReviewRecord(port,g,'W','开发测试',0),seed=continueHistory(g,0,'guided');const meta:ReviewBranch={id:'BRANCH-test',mode:'guided',index:0,humanColor:'W',difficulty:'standard',floor:0,createdAt:'test'};const session=guidedBranch(record,meta,seed.match),parsed=parseGuidedSession(guidedSessionJson(session));expect(parsed).toMatchObject({ok:true,session:{options:{size,humanColor:'W'},historyBranch:{sourceId:record.id}}});expect(guidedSummary(session).humanMoves).toBe(0);expect(map.get(AI_SESSION_KEY)).toBe('original AI sentinel');expect(map.get(GUIDED_SESSION_KEY)).toBe('original guided sentinel');});
-  it('AI autosave through scoped port does not alter either original key; cursor and branches survive reload',()=>{const {port,map}=memory();port.setItem(AI_SESSION_KEY,'source sentinel');const game=forty(),record=openReviewRecord(port,game,'W','AI 原局',40),b=continueHistory(game,40,'free');expect(createAiSessionStore(branchStoragePort(port,'BRANCH-isolated')).save(b.match,{humanColor:'W',difficulty:'standard'}).ok).toBe(true);expect(map.get(AI_SESSION_KEY)).toBe('source sentinel');const reloaded=openReviewRecord(port,game,'W','AI 原局',40);expect(reloaded.id).toBe(record.id);expect(reloaded.cursor).toBe(40);expect(reloaded.game.moves).toEqual(game.moves);expect(parseReviewRecord(JSON.stringify(reloaded)).game.board).toEqual(game.board);});
-  it('tampered source/branch and write failure return recoverable errors without overwriting source',()=>{const {port}=memory(),record=openReviewRecord(port,start(),'B','test',0),d=JSON.parse(JSON.stringify(record));d.game.captures.B=999;expect(()=>parseReviewRecord(JSON.stringify(d))).toThrow();expect(()=>openReviewRecord({getItem:()=>null,setItem:()=>{throw Error('quota');},removeItem:()=>{}},start(),'B','test',0)).toThrow('quota');expect(()=>branchStoragePort(port,'../bad')).toThrow();});
+  it.each([5,9,13,19] as const)('guided branch %s-road with real setup roundtrips',async size=>{
+    const {port,map}=memory();
+    port.setItem(AI_SESSION_KEY,'original AI sentinel');
+    port.setItem(GUIDED_SESSION_KEY,'original guided sentinel');
+    const g=start(size,'W',[{row:0,col:0,color:'B'}]);
+    const record=await openReviewRecord(port,g,'W','开发测试',0);
+    const seed=continueHistory(g,0,'guided');
+    const meta:ReviewBranch={id:'BRANCH-test',mode:'guided',index:0,humanColor:'W',difficulty:'standard',floor:0,createdAt:'test'};
+    const session=guidedBranch(record,meta,seed.match);
+    expect(parseGuidedSession(guidedSessionJson(session))).toMatchObject({ok:true,session:{options:{size,humanColor:'W'},historyBranch:{sourceId:record.id}}});
+    expect(guidedSummary(session).humanMoves).toBe(0);
+    expect(map.get(AI_SESSION_KEY)).toBe('original AI sentinel');
+    expect(map.get(GUIDED_SESSION_KEY)).toBe('original guided sentinel');
+  });
+  it('AI autosave is independent and the original reopens at the requested cursor',async()=>{
+    const {port,map}=memory();
+    port.setItem(AI_SESSION_KEY,'source sentinel');
+    const game=forty();
+    const record=await openReviewRecord(port,game,'W','AI 原局',40);
+    const branch=continueHistory(game,40,'free');
+    expect(createAiSessionStore(branchStoragePort(port,'BRANCH-isolated')).save(branch.match,{humanColor:'W',difficulty:'standard'}).ok).toBe(true);
+    expect(map.get(AI_SESSION_KEY)).toBe('source sentinel');
+    const reloaded=await openReviewRecord(port,game,'W','AI 原局',40);
+    expect(reloaded).toMatchObject({id:record.id,cursor:40});
+    expect(reloaded.game.moves).toEqual(game.moves);
+    expect(parseReviewRecord(JSON.stringify(reloaded)).game.board).toEqual(game.board);
+  });
+  it('rejects a tampered source and reports write failures',async()=>{
+    const {port}=memory();
+    const record=await openReviewRecord(port,start(),'B','test',0);
+    const data=JSON.parse(JSON.stringify(record));
+    data.game.captures.B=999;
+    expect(()=>parseReviewRecord(JSON.stringify(data))).toThrow();
+    await expect(openReviewRecord({getItem:()=>null,setItem:()=>{throw Error('quota');},removeItem:()=>{}},start(),'B','test',0)).rejects.toThrow('quota');
+    expect(()=>branchStoragePort(port,'../bad')).toThrow();
+  });
 });
 describe('actual tactical evidence, not simulated AI',()=>{
   it('automatic report finds a legal immediate capture and positive capture; retry points to before the move',async()=>{let g=move(move(move(start(),8,8),0,1),0,0);g=move(g,1,0);g=resign(g);const report=await inspectTactics(g,'B',new AbortController().signal);expect(report.checkedPlacements).toBe(4);const risk=report.moments.find(m=>m.index===3)!;expect(risk.beforeIndex).toBe(2);expect(risk.refutation).toEqual({at:{row:1,col:0},captured:1});expect(report.risks).toBe(1);expect(samplePlan(g,report)).toEqual([2,3]);expect((await inspectTactics(g,'W',new AbortController().signal)).positives).toBe(1);});

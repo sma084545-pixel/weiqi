@@ -11,6 +11,7 @@ export const CAPTURE_GAME_ROUTE='#/play/partner' as const;
 export const EXPERIMENT_BOARD_ROUTE='#/board/experiment' as const;
 export const FULL_GAME_ROUTE='#/play/full-game' as const;
 export const FREE_PLAY_ROUTE='#/play/free' as const;
+export const REVIEW_LIBRARY_ROUTE='#/play/review' as const;
 export const ONLINE_PLAY_ROUTE='#/play/online' as const;
 export const AI_PLAY_ROUTE='#/play/ai' as const;
 export const GUIDED_PLAY_ROUTE='#/play/guided' as const;
@@ -46,6 +47,7 @@ export const MODULE_DEFINITIONS:readonly ModuleRegistration[]=[
   {id:'experiment-board',route:EXPERIMENT_BOARD_ROUTE,label:'自由实验棋盘',requiredContentIds:[],availability:'available',returnRoute:ROUTE_ROUTE,trackVisit:true},
   {id:'capture-game',route:CAPTURE_GAME_ROUTE,label:'同屏双人吃子小游戏',requiredContentIds:[],availability:'available',returnRoute:stageRoute(2),trackVisit:true},
   {id:'free-play',route:FREE_PLAY_ROUTE,label:'自由双人对弈',requiredContentIds:[],availability:'available',returnRoute:HOME_ROUTE,trackVisit:true},
+  {id:'review-library',route:REVIEW_LIBRARY_ROUTE,label:'本机棋谱库',requiredContentIds:[],availability:'available',returnRoute:FREE_PLAY_ROUTE,trackVisit:false},
   {id:'online-play',route:ONLINE_PLAY_ROUTE,label:'联机双人对弈',requiredContentIds:[],availability:'available',returnRoute:HOME_ROUTE,trackVisit:true,requiresNetwork:true},
   {id:'ai-play',route:AI_PLAY_ROUTE,label:'AI 对弈',requiredContentIds:[],availability:'available',returnRoute:HOME_ROUTE,trackVisit:true,requiresNetwork:true},
   {id:'guided-play',route:GUIDED_PLAY_ROUTE,label:'辅助下棋 · Guided Play',requiredContentIds:[],availability:'available',returnRoute:ROUTE_ROUTE,trackVisit:true},

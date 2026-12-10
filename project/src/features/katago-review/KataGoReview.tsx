@@ -1,3 +1,4 @@
+import {useId} from 'react';
 import type {Size} from '../../core/content.generated';
 import type {AnalysisMove} from '../../core/analysis/contract';
 import {displayCoord} from '../../core/coordinates';
@@ -7,11 +8,12 @@ import './KataGoReview.css';
 const moveText=(move:AnalysisMove,size:Size)=>move.type==='pass'?'停一手':displayCoord(move.at,size);
 const rate=(value:number)=>`${(value*100).toFixed(1)}%`;
 const lead=(value:number)=>value===0?'预计双方持平':`预计${value>0?'黑方':'白方'}领先 ${Math.abs(value).toFixed(1)} 目`;
-export function KataGoReview({analysis,size,index}:{analysis:ReturnType<typeof useKataGoReview>;size:Size;index:number}){
+export function KataGoReview({analysis,size,index,variationName}:{analysis:ReturnType<typeof useKataGoReview>;size:Size;index:number;variationName?:string}){
+  const titleId=useId();
   if(!analysis.allowed)return null;
   const pending=analysis.phase==='loading',result=analysis.result;
-  return <section className="katago-review" aria-labelledby="katago-title" data-testid="katago-review" data-state={analysis.phase}>
-    <header><div><span className="module-kicker">本局结束后 · 自选复盘</span><h2 id="katago-title">KataGo 复盘分析</h2></div><span className="katago-position">第 {index} 步局面</span></header>
+  return <section className="katago-review" aria-labelledby={titleId} data-testid="katago-review" data-state={analysis.phase}>
+    <header><div><span className="module-kicker">{variationName??'本局结束后 · 自选复盘'}</span><h2 id={titleId}>KataGo 复盘分析</h2></div><span className="katago-position">第 {index} 步局面</span></header>
     <p>拖动棋局滑动条选一手，再手动分析。只发送本局起点、着法和贴目；学习记录与反馈不上传。</p>
     {!analysis.configured?<p className="katago-status" role="status">分析服务尚未接通。基本对弈、保存和逐手复盘可正常使用。</p>:<>
       <div className="katago-actions"><button type="button" className="primary-action" disabled={pending} onClick={()=>void analysis.analyze()}>{pending?'分析中…':result?'重新分析当前局面':'分析当前复盘局面'}</button>{pending&&<button type="button" className="outline-action" onClick={analysis.cancel}>取消分析</button>}</div>

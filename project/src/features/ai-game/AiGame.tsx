@@ -27,7 +27,7 @@ function download(text:string,name:string,type='application/json'){
   const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
 }
 
-export function AiGame({projector=false,initial,storagePort,embedded=false,historyFloor=0}:{projector?:boolean;initial?:{match:FullGameMatch;options:AiOptions};storagePort?:StoragePort;embedded?:boolean;historyFloor?:number}){
+export function AiGame({projector=false,initial,storagePort,embedded=false,historyFloor=0,onBranchChange,branchSaving=false}:{projector?:boolean;initial?:{match:FullGameMatch;options:AiOptions};storagePort?:StoragePort;embedded?:boolean;historyFloor?:number;onBranchChange?:(match:FullGameMatch)=>void;branchSaving?:boolean}){
   const port=useMemo(()=>storagePort??browserStoragePort(),[storagePort]);
   const [loaded]=useState(()=>initial?{ok:true as const,match:initial.match,options:initial.options}:createAiSessionStore(port).load());
   const [match,setMatch]=useState<FullGameMatch>(()=>loaded.ok&&loaded.match?loaded.match:emptyAiMatch());
@@ -39,7 +39,7 @@ export function AiGame({projector=false,initial,storagePort,embedded=false,histo
   useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
   const game=match.game,history=useGameHistory(game),viewing=history.viewingHistory;
   const apply=(result:FullGameFlowResult)=>{if(result.ok){setMatch(result.value);setNotice('');}else setNotice(errorText(result));};
-  const aiEnabled=!!game&&game.phase==='playing'&&game.toPlay!==options.humanColor&&!paused&&!viewing&&!modal&&!discard;
+  const aiEnabled=!!game&&game.phase==='playing'&&game.toPlay!==options.humanColor&&!paused&&!viewing&&!modal&&!discard&&!branchSaving;
   const opponent=useAiOpponent(game,options,aiEnabled,(move,expected)=>{
     if(latest.current.game!==expected)return;
     const result=applyAiMove(latest.current,options,move);
@@ -48,10 +48,14 @@ export function AiGame({projector=false,initial,storagePort,embedded=false,histo
   const serviceOrigin=aiServiceOrigin(options.difficulty);
   const review=useKataGoReview(game,history.index,game?.phase==='finished',serviceOrigin,options.difficulty==='extreme'?EXTREME_MODEL.name:undefined);
   useEffect(()=>{moveGate.current=false;},[game]);
-  useEffect(()=>{if(!game)return;const result=createAiSessionStore(port).save(match,options);if(!result.ok)setNotice(result.message);},[match,options]);
+  useEffect(()=>{
+    if(!game)return;
+    if(onBranchChange){onBranchChange(match);return;}
+    const result=createAiSessionStore(port).save(match,options);if(!result.ok)setNotice(result.message);
+  },[match,options,port,onBranchChange]);
   const stop=()=>{opponent.cancel();setPaused(true);};
   const requestModal=(value:typeof modal)=>{stop();setModal(value);};
-  const humanAllowed=!!game&&game.phase==='playing'&&game.toPlay===options.humanColor&&!viewing&&!modal&&!discard;
+  const humanAllowed=!!game&&game.phase==='playing'&&game.toPlay===options.humanColor&&!viewing&&!modal&&!discard&&!branchSaving;
   const play=(at:Coord|null)=>{
     if(!humanAllowed||moveGate.current)return;moveGate.current=true;
     const result=humanMove(match,options,at);if(!result.ok)moveGate.current=false;
@@ -70,7 +74,7 @@ export function AiGame({projector=false,initial,storagePort,embedded=false,histo
   const timeline=game&&history.frame?<GameTimeline max={history.max} value={history.index} onChange={goTo} title={history.frame.title} description={history.frame.description} help="滑动只读回看，不改变棋局；回看时会暂停 AI。真正悔棋请用撤回一手或撤回最近回合。"/>:null;
   const turnActions=<><button type="button" disabled={!humanAllowed} onClick={()=>play(null)}>停一手</button><button type="button" disabled={!game?.undoStack.length||!!modal} onClick={()=>travel('undo')}>撤回一手</button><button type="button" disabled={!game?.redoStack.length||!!modal} onClick={()=>travel('redo')}>重做一手</button></>;
   const renderBoard=(variant:'full'|'mini'|'pip',reset=0)=><Board size={game?.size??match.setup.size} board={board} label={`${variant==='mini'?'悬浮小棋盘 · ':''}AI 对弈，${status}`} mode={!game?match.setup.kind==='free-handicap'?'mark':'readonly':viewing||game.phase==='finished'?'readonly':game.phase==='scoring'?'mark':'play'} disabled={!!modal||!!discard||viewing||game?.phase==='finished'||(game?.phase==='playing'&&!humanAllowed)} selected={null} onPlay={at=>play(at)} onSelect={at=>{if(!game)apply(toggleHandicapStone(match,at));else if(game.phase==='scoring'&&!viewing)apply(toggleDeadGroup(match,at));}} markers={markers} showCoordinates zoom={variant==='full'?zoom:.75} resetViewKey={viewKey+reset} displayMode={variant==='full'&&projector?'projector':'standard'}/>;
-  const save=()=>{const r=createAiSessionStore(port).save(match,options);setNotice(r.ok?'AI 对局、难度和待确认清单已保存到当前设备。':r.message);};
+  const save=()=>{if(onBranchChange){onBranchChange(match);return;}const r=createAiSessionStore(port).save(match,options);setNotice(r.ok?'AI 对局、难度和待确认清单已保存到当前设备。':r.message);};
   const restore=()=>{const r=createAiSessionStore(port).load();if(r.ok&&r.match&&r.options){setMatch(r.match);setOptions(r.options);setPaused(true);setNotice('已读取，AI 暂停。可回看、悔棋或继续。');}else setNotice(r.ok?'本设备没有已保存的 AI 对局。':r.message);};
   const exportOne=(kind:'session'|'game'|'sgf')=>{if(!game)return;try{if(kind==='session')download(aiSessionJson(match,options),'围棋-AI续玩.json');else if(kind==='game')download(JSON.stringify(game,null,2)+'\n','围棋-AI棋局.json');else{const r=serializeGameToSgf(game);download(r.text,'围棋-AI棋局.sgf','application/x-go-sgf');if(r.warnings.length)setNotice(r.warnings.join('；'));}}catch(e){setNotice(e instanceof Error?e.message:'导出未完成，原对局保留。');}};
   const readFile=async(file:File|undefined)=>{if(!file)return;if(file.size>MAX_AI_SESSION_BYTES){setNotice('续玩文件过大，未替换当前棋局。');return;}try{const result=parseAiSession(await file.text());if(!alive.current)return;if(!result.ok){setNotice(result.message);return;}if(!result.match||!result.options)return;stop();setIncoming({match:result.match,options:result.options});setModal('import');}catch{if(alive.current)setNotice('文件读取失败，原棋局保留。');}};
@@ -95,9 +99,9 @@ export function AiGame({projector=false,initial,storagePort,embedded=false,histo
       <section className="play-actions"><h2>悔棋与恢复</h2><div><button type="button" disabled={!game.undoStack.length} onClick={()=>travel('undo',true)}>撤回最近回合</button><button type="button" disabled={!game.redoStack.length} onClick={()=>travel('redo',true)}>重做最近回合</button>{!embedded&&<button type="button" onClick={()=>requestModal('restart')}>重开 / 更改难度</button>}</div><p>撤回最近回合最多恢复两手，让你重新作决定；撤回一手则只恢复上一项操作。悔棋后 AI 暂停，新落子会清除旧重做分支。</p></section>
       {game.phase==='scoring'&&!viewing&&<section className="scoring-actions"><h2>人工终局核对</h2><p>AI 没有自动确认棋块死活。请你与同伴核对黑白双方：点击整块标记或取消死子，再依次接受同一清单；有争议就恢复原盘面。</p>{match.scoring.confirmedBy.length===0?<button type="button" onClick={()=>apply(confirmScoreFor(match,'B'))}>已核对黑方清单</button>:<button type="button" onClick={()=>apply(confirmScoreFor(match,'W'))}>已核对白方同一清单并计分</button>}<button type="button" onClick={()=>{stop();apply(resumeDisputedPlay(match,options.humanColor));}}>有争议，恢复原盘面</button></section>}
       {game.phase==='finished'&&<section className="finished-actions" role="status"><h2>{winner==='draw'?'本局和棋':winner===options.humanColor?'你获得本局胜利':'AI 获得本局胜利'}</h2><p>{game.result?.reason==='resign'?'本局以认输结束，不编造面积分。':'清单经人工确认后，已按面积计分。'}现在可拖动滑动条，并手动分析复盘局面。</p></section>}
-      <section className="save-actions"><h2>本机保存与棋谱</h2><div><button type="button" onClick={save}>保存 AI 对局</button><button type="button" onClick={()=>requestModal('load')}>读取本机 AI 对局</button><button type="button" onClick={()=>exportOne('session')}>导出 AI 续玩文件</button><button type="button" onClick={()=>exportOne('game')}>导出标准棋局 JSON</button><button type="button" onClick={()=>exportOne('sgf')}>导出 SGF 主线</button></div><p>自动保存与真人对局分开。JSON 续玩包含难度、完整历史和待确认标记；SGF 主线不包含全部终局流程。</p></section>
+      <section className="save-actions"><h2>本机保存与棋谱</h2><div>{!onBranchChange&&<><button type="button" onClick={save}>保存 AI 对局</button><button type="button" onClick={()=>requestModal('load')}>读取本机 AI 对局</button></>}<button type="button" onClick={()=>exportOne('session')}>导出 AI 续玩文件</button><button type="button" onClick={()=>exportOne('game')}>导出标准棋局 JSON</button><button type="button" onClick={()=>exportOne('sgf')}>导出 SGF 主线</button></div><p>{onBranchChange?'着法会自动保存到当前变化。':'自动保存与真人对局分开。JSON 续玩包含难度、完整历史和待确认标记；SGF 主线不包含全部终局流程。'}</p></section>
     </>}
-    <section className="ai-import"><button type="button" onClick={()=>input.current?.click()}>导入 AI 续玩文件</button><input ref={input} type="file" accept=".json,application/json" aria-label="选择 AI 续玩 JSON" onChange={e=>{void readFile(e.target.files?.[0]);e.target.value='';}}/></section>
+    {!embedded&&<section className="ai-import"><button type="button" onClick={()=>input.current?.click()}>导入 AI 续玩文件</button><input ref={input} type="file" accept=".json,application/json" aria-label="选择 AI 续玩 JSON" onChange={e=>{void readFile(e.target.files?.[0]);e.target.value='';}}/></section>}
     <p className="full-game-message" role="status">{notice||match.message}</p><a href="#/play/free">转到自由双人对弈 →</a>
     </aside></section>
     {!viewing&&preview?.ok&&<ScoreDetails score={preview.value} captures={game!.captures} final={game?.phase==='finished'}/>}

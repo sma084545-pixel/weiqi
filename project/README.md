@@ -1,13 +1,15 @@
 ---
 schemaVersion: 1
 id: DOC-README
-revision: 35
+revision: 36
 rulesetId: GO-CLUB-AREA-1
 ---
 
-# 围棋社工具包 · 0.27.2
+# 围棋社工具包 · 0.28.0
 
-本版统一加入棋盘星位，涵盖教学、题目、编辑、真人/AI对弈、辅助下棋、复盘、悬浮与画中画，以及动态棋盘图导出。落子规则、题库和存档保持。见[本轮交接](handoff/BOARD_STARS.md)与[星位验收](docs/star-points/ACCEPTANCE.md)。以下为先前功能溯源。
+进入双人对弈的「打开交互复盘」，拖动棋局滑动条并点击空点，即可从那里另存变化。可创建子变化、自由摆棋，或选择「从当前盘面继续」开始同屏双人续弈。原局、变化和游标保存在本机棋谱库。从文件打开使用「本机棋谱库 → 打开棋局 JSON」。具体改动、兼容方式和复测命令见[交互式复盘交接](handoff/INTERACTIVE_REVIEW.md)。
+
+0.27.2 统一加入棋盘星位，涵盖教学、题目、编辑、真人/AI对弈、辅助下棋、复盘、悬浮与画中画，以及动态棋盘图导出。见[星位交接](handoff/BOARD_STARS.md)与[星位验收](docs/star-points/ACCEPTANCE.md)。以下为先前功能溯源。
 
 新增“复盘时从这里继续”与“联机赛后 AI 复盘”：精确恢复真实历史、独立AI或辅助分支、保留原谱与返回原游标；全盘基础战术核查及真实KataGo少量关键局面抽样，失败不影响对局和结算。见[使用说明](docs/game-review/USER_GUIDE.md)、[验收](docs/game-review/ACCEPTANCE.md)及[本轮交接](handoff/REVIEW_BRANCHES.md)。以下保留先前功能溯源。
 
@@ -29,7 +31,7 @@ rulesetId: GO-CLUB-AREA-1
 
 已构建完整包/软件包含dist和dist-server，有兼容Node即可运行`node dist-server/server.mjs`；默认http://127.0.0.1:4190/。也可打开“启动联机对弈.command”；Ctrl+C停止服务。本机地址不能发给异地伙伴。
 
-源码：从工程目录执行`corepack pnpm install --frozen-lockfile`、`corepack pnpm build`、`corepack pnpm start`；发布原GitHub网站用`corepack pnpm build:pages`。Node22.22.2起的22系、24.15起的24系或26+；锁定pnpm11.19.0与现有依赖。纯前端开发`pnpm dev`不提供房间接口。核心学习与对弈无需账号或AI服务；真实KataGo在选择AI对弈时提供对手着法；胜率/目差分析仍仅在终局后主动调用，学习记录和反馈不上传。
+从工程目录运行 `corepack pnpm install --frozen-lockfile`、`corepack pnpm build` 和 `corepack pnpm start`。公开站点构建使用 `corepack pnpm build:pages`。运行环境为 Node 22.22.2 起的 22 系、24.15 起的 24 系或 26 以上，依赖由锁文件固定。开发服务器 `pnpm dev` 提供前端。原局 AI 复盘在对局结束后开放，保存的变化可在选中局面后主动请求分析。KataGo 请求使用该局起点、着法和贴目。
 
 检查：`corepack pnpm check`、`corepack pnpm test:browser`、`corepack pnpm test:online`、`corepack pnpm test:pages`。实际命令、结果及限制在docs/online-tools/checks/和handoff/ONLINE_PLAY_TOOLS.md。本机学习离线与房间联网分别验证；升级先保存备份再应用，不清站点数据。
 

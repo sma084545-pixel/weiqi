@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "id": "GITHUB-CURRENT-SOURCE",
-  "revision": 48,
+  "revision": 49,
   "rulesetId": "GO-CLUB-AREA-1",
-  "resultVersion": "0.27.2-pages.1",
-  "programVersion": "0.27.2",
+  "resultVersion": "0.28.0-pages.1",
+  "programVersion": "0.28.0",
   "sourceBuild": "pnpm install --frozen-lockfile && pnpm build",
-  "note": "Buildable source and materials; installed dependencies, private data and generated root build/output excluded. Full release archive includes production builds and all evidence.",
+  "note": "当前 Git 提交的可构建源码与材料。源码清单自身、安装的依赖、本机数据和工程构建目录排除。",
   "files": [
     {
       "path": ".dockerignore",
@@ -25,8 +25,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 31359,
-      "sha256": "45b08e128d3e2a1236eea9bbfacb2e1729fea14f068b88fbca104dc3e51ef001"
+      "bytes": 31910,
+      "sha256": "14413694e5e4f5c1707d0d312ab6ce0d2cbf3521ec00cac7549b9bc5d199df18"
     },
     {
       "path": "MERGE_C_RELEASE_MANIFEST.json",
@@ -35,8 +35,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 12268,
-      "sha256": "35f95708c7f06be62103d9bfdad7fb48a2b03229c874ad2cadaeaa669be7cdd5"
+      "bytes": 12645,
+      "sha256": "619e9880bca30888e9c2ca0ca648e9f6fb04f61e28346612c4b3b622fd57d9ca"
     },
     {
       "path": "README_MERGE_C.md",
@@ -56,7 +56,7 @@
     {
       "path": "package.json",
       "bytes": 4420,
-      "sha256": "baff4e389501dd2d48b560dcc74f4a3d9b84e275f8c9419816f35c9d23d61ad8"
+      "sha256": "0042cd4339b7f22d3901917ff8f2db8c5d51c958674f98268953fcaf9f967fe2"
     },
     {
       "path": "playwright.advanced-regression.config.ts",
@@ -2279,11 +2279,6 @@
       "sha256": "82a1a060ff48c7072aba29d5091c55e976eaed04e5d6af5787408885b07e2e88"
     },
     {
-      "path": "materials/micro-lessons/assets/frozen/dist-engine/go-club-rules.mjs",
-      "bytes": 299235,
-      "sha256": "028ff1a53af96bc8aa44b2b603ba80ada31b8517c89aeff11088db6683e108b7"
-    },
-    {
       "path": "materials/micro-lessons/assets/fonts/NotoSansSC-Regular.ttf",
       "bytes": 10595944,
       "sha256": "4533846d69e662f228a2e9f89b8283a686c61ff9ba77fbe982d45c516abd56f8"
@@ -4180,13 +4175,13 @@
     },
     {
       "path": "tests/game-review/interaction.test.tsx",
-      "bytes": 7799,
-      "sha256": "15673b0c89a960db6af6f3094b1884e2ca2c9e4793c467cb5bd970d1cbfc4857"
+      "bytes": 8492,
+      "sha256": "3e7dc34abedf66a3c92472e8dce3f391a91cc572ff34a3d76403f56a992b263e"
     },
     {
       "path": "tests/game-review/model.test.ts",
-      "bytes": 9155,
-      "sha256": "71dd8da47c77e1740674fd25a6c1423718ad5177097a851fefb7f02fd351e782"
+      "bytes": 9304,
+      "sha256": "ea81f6dcd322d174dc3929cf79a498d2ee7444cfb25aae010d6543dfefb810ed"
     },
     {
       "path": "tests/game-review/wire.test.ts",
@@ -16750,8 +16745,8 @@
     },
     {
       "path": "scripts/verify-online-dependencies.mjs",
-      "bytes": 2123,
-      "sha256": "60a0621e6429ae61704852d30af6be0d032c1c1aa2a753a95325e8d49c6a2b82"
+      "bytes": 2088,
+      "sha256": "3ca7dd0172a27ebf8c64482d99c245355e7326c479b4879826461bd028d6d705"
     },
     {
       "path": "scripts/verify-online-preservation.py",
@@ -17080,13 +17075,13 @@
     },
     {
       "path": "src/core/persistence.ts",
-      "bytes": 2396,
-      "sha256": "8db6f37b16baeb76f82babd8288a2445ca1c338c1905986d8b8262009b4d95ef"
+      "bytes": 2528,
+      "sha256": "2ae9827673965f632cedb31f7a1cd5915de5d8515f7d83ae55371bcf6ba61320"
     },
     {
       "path": "src/core/unified-persistence.ts",
-      "bytes": 15526,
-      "sha256": "f7c468e6a09b89d5d3479171778144d2308dc9abd70381d35eb9758a39b02ef8"
+      "bytes": 16666,
+      "sha256": "515284914a370a0e6587b4af275f2da17754439e0a3ad0de51f61a1e48c69a00"
     },
     {
       "path": "src/core/validation.ts",
@@ -17096,7 +17091,7 @@
     {
       "path": "src/core/version.ts",
       "bytes": 117,
-      "sha256": "49e325181d16fc183bd2f912258153997311f94b29d62f5d3b41ff6c8bc22797"
+      "sha256": "9dd39081a312331357624b4fdfa9589586c1baad51d8415debfcce6b44ea3c79"
     },
     {
       "path": "src/core/analysis/ai-contract.ts",
@@ -17105,18 +17100,18 @@
     },
     {
       "path": "src/core/analysis/contract.ts",
-      "bytes": 2830,
-      "sha256": "55a92c000581d061bbde267246e5ba223152070e8596b253ae9998c646d99363"
+      "bytes": 3726,
+      "sha256": "a472409f2c439000c14e1acac39d063c3913193bd5b1d3211ad6df50cbb111e6"
     },
     {
       "path": "src/core/rules/contract.ts",
-      "bytes": 3358,
-      "sha256": "8a0532698901efd3499510cdd1f215f8b7be1dbb49617ab93f8b9fc8c3e7b086"
+      "bytes": 3506,
+      "sha256": "5276a01f174ef9df4cac0cf1f79c7c8456d4b0bacab59eeaece3ef0f634e723c"
     },
     {
       "path": "src/core/rules/engine.ts",
-      "bytes": 10858,
-      "sha256": "c26657287972a8afc1935c691c4cc649199d1070209eb8873ef72f2494b3e014"
+      "bytes": 11624,
+      "sha256": "f4a6cb0a7d24cb26b521f07de62b60abc4ebdbd7344ca57edbc8defc97deea58"
     },
     {
       "path": "src/core/rules/errors.zh.ts",
@@ -17190,18 +17185,18 @@
     },
     {
       "path": "src/features/game-review/ReviewActions.tsx",
-      "bytes": 2640,
-      "sha256": "ff375d1345205eb25fae0a9a6f5ae9eeeef819704b1b8c17dfd134798202dafd"
+      "bytes": 3113,
+      "sha256": "11ad8cd079fa2b330932898f92ed019042704bc9a5183bdc682c92c7c1d5197f"
     },
     {
       "path": "src/features/game-review/ReviewWorkspace.css",
-      "bytes": 3564,
-      "sha256": "e5605d25028e34911fa2af2d119510318b8ba97f58771825360601f7c6ebf173"
+      "bytes": 5961,
+      "sha256": "fbfe6de89eaa7d936bb9f664cca09ec2a8c3c0934b01f9adc9237cb6191f4b80"
     },
     {
       "path": "src/features/game-review/ReviewWorkspace.tsx",
-      "bytes": 12500,
-      "sha256": "39c351d147d1e57339e905bca09863ea4e0d566399f1e8cb74719f2391a7d881"
+      "bytes": 25547,
+      "sha256": "249060c30616233f124bc72bad559a9013ccb42be1b4514e8298eed6534088d2"
     },
     {
       "path": "src/features/game-review/analysis.ts",
@@ -17210,13 +17205,13 @@
     },
     {
       "path": "src/features/game-review/model.ts",
-      "bytes": 3390,
-      "sha256": "5e8d918f9f22cfd906930818c635ad2d1b5524db6ad51b22898fad222cceda5b"
+      "bytes": 3502,
+      "sha256": "88aaec4a7b2eeed1bf741cb4d35684c442389a5bbab85280c2adf7a9d059a42a"
     },
     {
       "path": "src/features/game-review/storage.ts",
-      "bytes": 3362,
-      "sha256": "9170d68abd52f7f9c6b2113bac1f6c1745f8b0286d3688b6fde6d7ae965a5309"
+      "bytes": 13143,
+      "sha256": "e59c29714f3d7d36c977d03f0afad1dc7477d5758283bd63895cf6540c60a115"
     },
     {
       "path": "src/features/game-review/useWholeGameReview.ts",
@@ -17275,8 +17270,8 @@
     },
     {
       "path": "src/features/katago-review/KataGoReview.tsx",
-      "bytes": 3694,
-      "sha256": "02ecdedf5466fbde9853d2e187370e747f4ade667a340dd93175ca16caecb951"
+      "bytes": 3793,
+      "sha256": "5008fc6531e463d9d24f8addd2ed4da33a5263e9da92eb5af68049f4dcc0a8a8"
     },
     {
       "path": "src/features/katago-review/client.ts",
@@ -17290,8 +17285,8 @@
     },
     {
       "path": "src/features/katago-review/useKataGoReview.ts",
-      "bytes": 3633,
-      "sha256": "524d28b6d0fb45dc6ca959fc8f5eafe6c3b81512e2092d40f35ab37b2b841905"
+      "bytes": 3798,
+      "sha256": "673888d47f49a8480f29abc8808cc162002d53033acd7cfeebd7f986a369ad3c"
     },
     {
       "path": "src/features/learning-hub/LearningHub.css",
@@ -17300,8 +17295,8 @@
     },
     {
       "path": "src/features/learning-hub/LearningHub.tsx",
-      "bytes": 29829,
-      "sha256": "b80a15e6e5f63de1be03f781536463d8bade001cb109ff0222ac675c980e263e"
+      "bytes": 30154,
+      "sha256": "e5b32f00b02c140eb3953d3b718cba09affc0776c8619fcd7ea08f6f93a464d6"
     },
     {
       "path": "src/features/learning-hub/progress.ts",
@@ -17310,8 +17305,8 @@
     },
     {
       "path": "src/features/learning-hub/registry.ts",
-      "bytes": 9248,
-      "sha256": "c03f89cf59fc288aedeb8de5fbc5b4b9c035b3966d45ce8a4b8f02e59a811070"
+      "bytes": 9476,
+      "sha256": "380d3fe52c1e082ec94d2a6a24ead3ff6e14c791811af2edb920f411327d2674"
     },
     {
       "path": "src/features/learning-hub/stages.ts",
@@ -17345,8 +17340,8 @@
     },
     {
       "path": "src/features/full-game/FullGame.tsx",
-      "bytes": 21823,
-      "sha256": "d60daffeaf3bb85b3f07d180882092ae003bd05dac61daae7130a491973995a4"
+      "bytes": 22042,
+      "sha256": "6d281020ba78fc39a4f3e6e29f1ee2670f60102542933c5dc145febd571eeea8"
     },
     {
       "path": "src/features/full-game/model.ts",
@@ -17605,8 +17600,8 @@
     },
     {
       "path": "src/features/ai-game/AiGame.tsx",
-      "bytes": 20828,
-      "sha256": "6344cf485a6163902ba504c9231ff08c8b733e16c318e34ecb7e903ccafaac58"
+      "bytes": 21192,
+      "sha256": "80891fd78aab57cb3c58766d5974960ad70aa580067d35748c2c75a321a499d5"
     },
     {
       "path": "src/features/ai-game/client.ts",
@@ -17670,8 +17665,8 @@
     },
     {
       "path": "src/features/guided-play/GuidedPlay.tsx",
-      "bytes": 17543,
-      "sha256": "5b4745f5fb9d2e948f40b08b4c7c4f6c4a8d3a7ea533b706949872fe9dddb646"
+      "bytes": 17806,
+      "sha256": "e9d6ee12e017fbae31d29545505302f0c291c6861ab9fbf9ca3b0df71807decc"
     },
     {
       "path": "src/features/guided-play/GuidedPlaySetup.tsx",
@@ -17680,8 +17675,8 @@
     },
     {
       "path": "src/features/guided-play/GuidedPlaySummary.tsx",
-      "bytes": 3159,
-      "sha256": "2215735adb84b9aa4716203abd559fe907fd73d8efde136f59ea24d2f0df29fc"
+      "bytes": 3219,
+      "sha256": "ac6e2183ec10df1add3671e9c2b0c3d1de86d6418c2e8e6214d573ea9851e5b1"
     },
     {
       "path": "src/features/guided-play/TeachingOverlay.ts",
@@ -17720,8 +17715,8 @@
     },
     {
       "path": "src/features/guided-play/useGuidedPlay.ts",
-      "bytes": 12174,
-      "sha256": "90d8510e3dce80522acbf30f6e405b1e64e2e4b3156f8d9f99b9666f415f96d1"
+      "bytes": 12417,
+      "sha256": "3ec3f4dcb62e86e9064f15d7ac2b342253c09e8eb75cfa93e37c842ac1f60d41"
     },
     {
       "path": "src/features/guided-play/useTeachingAnalysis.ts",
@@ -17745,13 +17740,68 @@
     },
     {
       "path": "src/components/GameTimeline.tsx",
-      "bytes": 2859,
-      "sha256": "8bfbcbb60b992c5ef1708cd1fcf01accb29db4eca62917f4bd09299bdba90765"
+      "bytes": 3282,
+      "sha256": "d9016feb22952877919ccfe989b58d957e8785e967493e5f4f0263b674c86eb7"
     },
     {
       "path": "src/components/board.types.ts",
       "bytes": 128,
       "sha256": "ae6294c816a2642b4ce20583e1ad9219913f20eb91af2a889aba75d2996904e5"
+    },
+    {
+      "path": "docs/extreme-ai/checks/native-capacity.json",
+      "bytes": 25644,
+      "sha256": "3ca6d015aad32ff202c9613d9bb63f7950a3fc09974f39688aea5ab898940cb9"
+    },
+    {
+      "path": "docs/extreme-ai/checks/native-engine-stderr.log",
+      "bytes": 1791,
+      "sha256": "c1b4f2e84825d28253ae8afa521738d6e23ca83f74f94fe6baf4711e2c142220"
+    },
+    {
+      "path": "handoff/INTERACTIVE_REVIEW.md",
+      "bytes": 5370,
+      "sha256": "b55238b7092351f82ab838aa68f8b7094bd75adf80eda41eabd0fe80ed07ee2a"
+    },
+    {
+      "path": "scripts/interactive-review-browser.cjs",
+      "bytes": 16157,
+      "sha256": "aeb0884cd7732044d5d00f2ce66dcfb85595392455a31f501c29565061ec4e00"
+    },
+    {
+      "path": "scripts/interactive-review-online.cjs",
+      "bytes": 4350,
+      "sha256": "284727ee52eec14c62b984c62d38fb7339993e4f2035edb37d4895ecca46b228"
+    },
+    {
+      "path": "src/features/game-review/ContinuationDialog.tsx",
+      "bytes": 4191,
+      "sha256": "b405c4bf1aae9e467cb2ca6f4262775d7a36d43c165f7d0685328596b06a072d"
+    },
+    {
+      "path": "src/features/game-review/OriginalReviewReport.tsx",
+      "bytes": 3161,
+      "sha256": "69e924ce6891ddd0c212a9fa2395e2335af81cc9a2f92431c3d8f658019363dd"
+    },
+    {
+      "path": "src/features/game-review/ReviewLibrary.tsx",
+      "bytes": 3198,
+      "sha256": "0093dc6cf4b56132f916cbd7fa9075f78aee91da53759aba63cd9fc19214cc8a"
+    },
+    {
+      "path": "src/features/game-review/VariationList.tsx",
+      "bytes": 2114,
+      "sha256": "ecd883c2ec636e69e2af09d3256747388f4d43aa4478fdf0f0a396b49d3f42ce"
+    },
+    {
+      "path": "src/features/game-review/variations.ts",
+      "bytes": 10457,
+      "sha256": "debcf476295d767720b49ed984482dab783e0beee6a1e51459af4bf0cfa9b19d"
+    },
+    {
+      "path": "tests/game-review/variations.test.ts",
+      "bytes": 7437,
+      "sha256": "52d4c21ea150ee5e08f36b058561bd49dccea45d5335aadced0788ea014673b2"
     }
   ]
 }

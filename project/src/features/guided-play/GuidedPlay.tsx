@@ -25,8 +25,8 @@ function download(text:string,name:string,type='application/json'){
   const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),0);
 }
 const initialZoom=()=>globalThis.matchMedia?.('(max-width:520px)').matches ? .75 : .85;
-export function GuidedPlay({projector=false,initialSession,storagePort,embedded=false}:{projector?:boolean;initialSession?:GuidedSession;storagePort?:StoragePort;embedded?:boolean}){
-  const c=useGuidedPlay(initialSession,storagePort),{game,session,options,history}=c;
+export function GuidedPlay({projector=false,initialSession,storagePort,embedded=false,onBranchChange,branchSaving=false}:{projector?:boolean;initialSession?:GuidedSession;storagePort?:StoragePort;embedded?:boolean;onBranchChange?:(session:GuidedSession)=>void;branchSaving?:boolean}){
+  const c=useGuidedPlay(initialSession,storagePort,onBranchChange,branchSaving),{game,session,options,history}=c;
   const [introSeen,setIntroSeen]=useState(()=>{try{return JSON.parse(browserStoragePort().getItem(GUIDED_INTRO_KEY)??'null')?.seen===true;}catch{return false;}});
   const [zoom,setZoom]=useState(initialZoom),[viewKey,setViewKey]=useState(0),fileInput=useRef<HTMLInputElement>(null),alive=useRef(true);
   useEffect(()=>{alive.current=true;const old=document.title;document.title='辅助下棋 · Guided Play | 围棋社';return()=>{alive.current=false;document.title=old;};},[]);
@@ -75,9 +75,9 @@ export function GuidedPlay({projector=false,initialSession,storagePort,embedded=
         {game.phase==='finished'&&<section><h2>先回想，再看结果</h2><p>下面的本局报告只记录实际操作与棋形变化。你可以滑动回看，或从关键局面再试一次。</p><a className="text-link" href="#guided-summary-title" onClick={e=>{e.preventDefault();document.getElementById('guided-summary-title')?.scrollIntoView({block:'start',behavior:'auto'});}}>查看本局学习报告 ↓</a></section>}
         <section className="guided-game-controls"><h3>回退与重试</h3><div className="guided-actions"><button type="button" disabled={!game.undoStack.length} onClick={()=>c.travel('undo')}>撤回一手</button><button type="button" disabled={!game.undoStack.length} onClick={()=>c.travel('undo',true)}>撤回最近回合</button><button type="button" disabled={!game.redoStack.length} onClick={()=>c.travel('redo')}>重做一手</button>{!embedded&&<button type="button" onClick={()=>{c.stop();c.setModal('restart');}}>另开一局</button>}</div><p>回退后对手暂停。新落子会清除旧重做分支与旧教学标记。</p></section>
         {session.parentSessionId&&<button type="button" onClick={c.returnOriginal}>返回原局报告，保留当前变化</button>}
-        <details className="guided-save"><summary>保存、导出与续玩</summary><p>自动保存与普通 AI、双人对弈和课程12存档分开；刷新后暂停对手。</p><div className="guided-actions"><button type="button" onClick={c.save}>保存辅助棋局</button><button type="button" onClick={exportSession}>导出辅助续玩 JSON</button><button type="button" onClick={exportSgf}>导出 SGF 主线</button><button type="button" onClick={()=>fileInput.current?.click()}>导入辅助续玩</button></div></details>
+        <details className="guided-save"><summary>保存、导出与续玩</summary><p>{onBranchChange?'着法与提示记录会自动保存到当前变化。':'自动保存与普通 AI、双人对弈和课程12存档分开；刷新后暂停对手。'}</p><div className="guided-actions">{!onBranchChange&&<button type="button" onClick={c.save}>保存辅助棋局</button>}<button type="button" onClick={exportSession}>导出辅助续玩 JSON</button><button type="button" onClick={exportSgf}>导出 SGF 主线</button>{!embedded&&<button type="button" onClick={()=>fileInput.current?.click()}>导入辅助续玩</button>}</div></details>
       </aside></div>
-      {game.phase==='finished'&&<GuidedPlaySummary session={session} onRetry={c.retryMoment} onExport={exportReport}/>}
+      {game.phase==='finished'&&<GuidedPlaySummary session={session} onRetry={onBranchChange?undefined:c.retryMoment} onExport={exportReport}/>}
       {preview?.ok&&!c.viewing&&<details className="guided-result"><summary>{game.phase==='finished'?'查看本局结果与人工确认计分':'查看人工确认前的计分预览'}</summary><ScoreDetails score={preview.value} captures={game.captures} final={game.phase==='finished'}/></details>}
       {game.phase==='finished'&&game.result?.reason==='resign'&&<p className="guided-result">本局以{game.result.winner===options.humanColor?'对手':'你'}认输结束，没有编造数子得分。</p>}
     </>}

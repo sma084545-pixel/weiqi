@@ -1,10 +1,10 @@
-# 围棋社 · 最新版 0.27.2
+# 围棋社 · 最新版 0.28.0
 
 **原网址：[打开学习工具](https://sma084545-pixel.github.io/weiqi/)**
 
-本版为所有实际棋盘加入星位，包含教学、题目、自由/联机/AI、辅助下棋、复盘及悬浮/画中画；动态图导出也使用相同坐标。星位是底纹，不影响落子、规则、存档和题库。
+本版加入交互式复盘。在对局结束后打开复盘，拖动棋局滑动条到想讨论的一手，即可落子演示或切换到自由摆棋。同一个历史点可以保存多条变化，也可在变化中再分出子变化。刷新后可从本机棋谱库继续查看。
 
-保留复盘“从这里继续”：自由AI/辅助分支、完整真实历史、保留原谱和原游标。联机结束后可点“AI复盘”，自动基础战术核查与真实KataGo关键局面抽样；重试回到落子前，不影响结算。使用与边界见[复盘说明](project/docs/game-review/USER_GUIDE.md)。
+「从当前盘面继续」默认同屏双人续弈，也可创建变化、与 AI 对弈或进入 AI 辅助训练。原棋谱及联机结果保持完整，当前变化可以单独调用 KataGo 分析。[操作与兼容说明](project/handoff/INTERACTIVE_REVIEW.md)
 
 真实KataGo AI对弈保留轻松/标准/挑战，并新增独立强模型“极致”。极致已配置免费独立服务，实际部署验收见本轮报告。选择执色和5/9/13/19路，正常轮流落子，支持一手/最近回合悔棋、重做、棋局滑动条、本机续玩、JSON/SGF和赛后复盘。四档不对应人类段级位；结束后人工确认死子及面积计分。新着法需联网，不提供真人进行中胜率提示。
 
@@ -16,11 +16,12 @@
 - [辅助下棋 · 和AI边下边学](https://sma084545-pixel.github.io/weiqi/#/play/guided)
 - [与 AI 下一盘](https://sma084545-pixel.github.io/weiqi/#/play/ai)
 - [自由双人对弈](https://sma084545-pixel.github.io/weiqi/#/play/free)
+- [本机棋谱库](https://sma084545-pixel.github.io/weiqi/#/play/review)
 - [题目挑战](https://sma084545-pixel.github.io/weiqi/#/challenges)
 - [教师工具](https://sma084545-pixel.github.io/weiqi/#/teacher)
 - [联机状态](https://sma084545-pixel.github.io/weiqi/#/play/online)
 
-旧缓存用户先保存，再点“保存已提交内容并应用”。页脚和[version.json](https://sma084545-pixel.github.io/weiqi/version.json)可核对0.27.2；不要清除站点数据来升级。本机进度/草稿/反馈留在浏览器，不默认上传。
+旧版用户先保存对局，再点「保存已提交内容并应用」。可在页脚或[版本记录](https://sma084545-pixel.github.io/weiqi/version.json)核对 0.28.0。棋谱及变化保存在当前浏览器，可通过应用的完整备份迁移。
 
 ## 联机边界
 
@@ -49,6 +50,6 @@ pnpm start
 
 Node版本要求见package.json；默认本机/局域网服务端口4190，Ctrl+C停止。私有runtime-data/凭据/已安装依赖不在仓库。
 
-[最新已完成工具包、轻量软件与校验值](https://github.com/sma084545-pixel/weiqi/releases/latest)包含生产构建、全部可编辑材料、PDF/PPTX、交接和验证；本轮状态以project/handoff/BOARD_STARS.md及project/docs/star-points/ACCEPTANCE.md为准，不把源码更新等同于正式全链路完成。历史source/0.16.0分卷只作溯源，不作为当前主线。
+[历史工具包与可编辑教学材料](https://github.com/sma084545-pixel/weiqi/releases/latest)保留既有版本的构建、材料和交接。0.28.0 的源码和发布构建位于当前主分支，使用与复测说明见 [0.28.0 交接](project/handoff/INTERACTIVE_REVIEW.md)。
 
 当前静态清单PUBLICATION.json、SHA256SUMS.txt；源码清单project/SOURCE_INFO.json。本次课程验收见[课程说明](project/docs/advanced-courses/IMPLEMENTATION.md)、[验收报告](project/docs/advanced-courses/ACCEPTANCE.md)；KataGo验收见project/docs/katago/，先前悬浮棋盘验收在project/docs/floating-fit/。自动化、实体制造与真人教学验证分别记录；不声称提高智商、治疗压力、改善学业或保证CAS认可。第三方许可证随docs和字体目录保留。

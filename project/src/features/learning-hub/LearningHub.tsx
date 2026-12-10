@@ -17,6 +17,7 @@ import {FullGame} from '../full-game/FullGame';
 import {OnlineGame} from '../online-game/OnlineGame';
 import {AiGame} from '../ai-game/AiGame';
 import {GuidedPlay} from '../guided-play/GuidedPlay';
+import {ReviewLibrary} from '../game-review/ReviewLibrary';
 import {onlineConnectionConfig} from '../online-game/hosting';
 import {PuzzleRunner} from '../puzzle-runner/PuzzleRunner';
 import {LifeLab} from '../life-lab/LifeLab';
@@ -28,7 +29,7 @@ import {OfflineData} from '../offline-data/OfflineData';
 import {EvidencePage} from '../evidence/EvidencePage';
 import {applyWaitingUpdate,getOfflineStatus,initializeOfflineSupport,subscribeOffline} from '../../core/offline';
 import {browserStoragePort,getPersistenceStatus,subscribePersistence} from '../../core/unified-persistence';
-import {GUIDED_PLAY_ROUTE,AI_PLAY_ROUTE,BOARD_LAB_ROUTE,CAPTURE_GAME_ROUTE,CAPTURE_LAB_ROUTE,COOPERATIVE_ROUTE,EXPERIMENT_BOARD_ROUTE,FILE_EXCHANGE_ROUTE,FULL_GAME_ROUTE,FREE_PLAY_ROUTE,ONLINE_PLAY_ROUTE,HOME_ROUTE,LIBERTY_LAB_ROUTE,LIFE_LAB_ROUTE,moduleRegistry,OFFLINE_DATA_ROUTE,PUZZLE_ROUTE,ROUTE_ROUTE,stageRoute,TEACHER_EDITOR_ROUTE,TEACHER_ROUTE,TERRITORY_ROUTE,currentHashRoute} from './registry';
+import {GUIDED_PLAY_ROUTE,AI_PLAY_ROUTE,BOARD_LAB_ROUTE,CAPTURE_GAME_ROUTE,CAPTURE_LAB_ROUTE,COOPERATIVE_ROUTE,EXPERIMENT_BOARD_ROUTE,FILE_EXCHANGE_ROUTE,FULL_GAME_ROUTE,FREE_PLAY_ROUTE,REVIEW_LIBRARY_ROUTE,ONLINE_PLAY_ROUTE,HOME_ROUTE,LIBERTY_LAB_ROUTE,LIFE_LAB_ROUTE,moduleRegistry,OFFLINE_DATA_ROUTE,PUZZLE_ROUTE,ROUTE_ROUTE,stageRoute,TEACHER_EDITOR_ROUTE,TEACHER_ROUTE,TERRITORY_ROUTE,currentHashRoute} from './registry';
 import {browserLearningProgressStore,emptyLearningProgress,recordVisit,setStageMark} from './progress';
 import {STAGES,stageBoard,type StageDefinition} from './stages';
 import type {LearningProgress,ProgressIssue,StageId,StageMark} from './types';
@@ -134,7 +135,8 @@ function RecoveryPage({reason,label}:{reason:'not-found'|'not-installed'|'missin
 
 export function LearningHubApp(){
   const route=useHashRoute();
-  const resolution=moduleRegistry.resolve(route);
+  const reviewRecordId=route.startsWith(REVIEW_LIBRARY_ROUTE+'/')?route.slice(REVIEW_LIBRARY_ROUTE.length+1):undefined;
+  const resolution=moduleRegistry.resolve(reviewRecordId?REVIEW_LIBRARY_ROUTE:route);
   const store=useMemo(()=>{try{return browserLearningProgressStore();}catch{return null;}},[]);
   const loaded=useMemo(()=>store?.load()??{ok:false as const,issue:{code:'STORAGE_UNAVAILABLE' as const,message:'本机学习记录暂时不可用；你仍可继续浏览。'},fallback:emptyLearningProgress()},[store]);
   const [progress,setProgress]=useState<LearningProgress>(loaded.ok?loaded.value:loaded.fallback);
@@ -177,6 +179,7 @@ export function LearningHubApp(){
   else if(active==='capture-lab')content=<CaptureLab projector={projector}/>;
   else if(active==='capture-game')content=<CaptureGame projector={projector}/>;
   else if(active==='full-game'||active==='free-play')content=<FullGame projector={projector} freePlay={active==='free-play'}/>;
+  else if(active==='review-library')content=<ReviewLibrary recordId={reviewRecordId}/>;
   else if(active==='online-play')content=<OnlineGame projector={projector}/>;
   else if(active==='ai-play')content=<AiGame projector={projector}/>;
   else if(active==='guided-play')content=<GuidedPlay projector={projector}/>;

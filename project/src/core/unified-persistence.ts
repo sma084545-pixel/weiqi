@@ -100,6 +100,35 @@ async function deleteRecord(key:string){if(!database)throw new Error('本机数�
 
 const indexedPort:StoragePort={
   getItem:key=>mirror.get(key)??null,
+  keys:()=>mirror.keys(),
+  async setItemIfCurrent(key,expected,value){
+    if(!database)throw Error('本机数据库尚未就绪。');
+    if((mirror.get(key)??null)!==expected)return false;
+    await Promise.allSettled([...pending]);
+    const tx=database.transaction('records','readwrite'),done=transactionDone(tx),store=tx.objectStore('records');
+    // Queue the write in the read callback. The transaction is still active in WebKit.
+    let accepted=false;
+    try {
+      accepted=await new Promise<boolean>((resolve,reject)=>{
+      const read=store.get(key);
+      read.onsuccess=()=>{
+        const actual=(read.result as LocalRecord|undefined)?.value??null;
+        if(actual!==expected){
+          if(actual===null)mirror.delete(key);else mirror.set(key,actual);
+          resolve(false);return;
+        }
+        store.put(recordForValue(key,value));resolve(true);
+      };
+      read.onerror=()=>reject(read.error??Error('无法读取本机记录。'));
+      });
+      await done;
+    } catch (error) {
+      await done.catch(()=>{});
+      throw error;
+    }
+    if(accepted)mirror.set(key,value);
+    return accepted;
+  },
   setItem(key,value){const mutation:JournalMutation={token:crypto.randomUUID(),type:'set',key,value};stageMutation(mutation);mirror.set(key,value);track(putRecord(recordForValue(key,value)).then(()=>clearStagedMutation(mutation)));},
   removeItem(key){const mutation:JournalMutation={token:crypto.randomUUID(),type:'remove',key};stageMutation(mutation);mirror.delete(key);track(deleteRecord(key).then(()=>clearStagedMutation(mutation)));},
 };
