@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "GITHUB-CURRENT-SOURCE",
-  "revision": 49,
+  "revision": 50,
   "rulesetId": "GO-CLUB-AREA-1",
-  "resultVersion": "0.28.0-pages.1",
-  "programVersion": "0.28.0",
+  "resultVersion": "0.29.0-pages.1",
+  "programVersion": "0.29.0",
   "sourceBuild": "pnpm install --frozen-lockfile && pnpm build",
   "note": "当前 Git 提交的可构建源码与材料。源码清单自身、安装的依赖、本机数据和工程构建目录排除。",
   "files": [
@@ -25,8 +25,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 31910,
-      "sha256": "14413694e5e4f5c1707d0d312ab6ce0d2cbf3521ec00cac7549b9bc5d199df18"
+      "bytes": 32297,
+      "sha256": "823875cdafe8fb0939e60f3e44b6cdc929211347cc571e91e1c59e10167321d1"
     },
     {
       "path": "MERGE_C_RELEASE_MANIFEST.json",
@@ -35,8 +35,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 12645,
-      "sha256": "619e9880bca30888e9c2ca0ca648e9f6fb04f61e28346612c4b3b622fd57d9ca"
+      "bytes": 12981,
+      "sha256": "8d2a3a37f50d0ac31ff842b4716f3674a05d80e42ea800c4de1433960e5fe935"
     },
     {
       "path": "README_MERGE_C.md",
@@ -56,7 +56,7 @@
     {
       "path": "package.json",
       "bytes": 4420,
-      "sha256": "0042cd4339b7f22d3901917ff8f2db8c5d51c958674f98268953fcaf9f967fe2"
+      "sha256": "5622c5ec2bdc5eae3dfcf462f9ce8122321aaaaa0c68c83d74f4ed7066986846"
     },
     {
       "path": "playwright.advanced-regression.config.ts",
@@ -4560,8 +4560,8 @@
     },
     {
       "path": "tests/online/server.test.ts",
-      "bytes": 19020,
-      "sha256": "f3d99f0f87ae0b5e0af7ba92118e20db1d63bdc0b755257f5e2f81cd373c4f5c"
+      "bytes": 25425,
+      "sha256": "a41eee7c7572418f818bc79999db352bce2b99cfcab18b70f8c39ea78608969f"
     },
     {
       "path": "tests/online/tools.test.ts",
@@ -5820,8 +5820,8 @@
     },
     {
       "path": "server/http.ts",
-      "bytes": 4415,
-      "sha256": "f155c856775b1759673855311f4cc66d7d24143c97d971b816b6ee478eb70148"
+      "bytes": 4492,
+      "sha256": "4682316428bf0f0f1198742d5806296deebdf13176de6a1fbb6028b9cd362547"
     },
     {
       "path": "server/index.ts",
@@ -5830,8 +5830,8 @@
     },
     {
       "path": "server/rooms.ts",
-      "bytes": 19618,
-      "sha256": "85297988567c8d6240e5cda4ef227a613752976df5be1a34e486f7d3adef4946"
+      "bytes": 28347,
+      "sha256": "308f0e1835a15c698064475996d729194dd1d2be0fac11b362759ee0096e2079"
     },
     {
       "path": "server/analysis/ai.ts",
@@ -16745,8 +16745,8 @@
     },
     {
       "path": "scripts/verify-online-dependencies.mjs",
-      "bytes": 2088,
-      "sha256": "3ca7dd0172a27ebf8c64482d99c245355e7326c479b4879826461bd028d6d705"
+      "bytes": 2091,
+      "sha256": "8b699d216239c9a134bf6d5b2baadbbd2dad46bbc26ff43a1a7313ceff98d7e2"
     },
     {
       "path": "scripts/verify-online-preservation.py",
@@ -17091,7 +17091,7 @@
     {
       "path": "src/core/version.ts",
       "bytes": 117,
-      "sha256": "9dd39081a312331357624b4fdfa9589586c1baad51d8415debfcce6b44ea3c79"
+      "sha256": "507887052a747fbb3d95746bb2659e50fd52c9306f4a06195c7bbff235f95cda"
     },
     {
       "path": "src/core/analysis/ai-contract.ts",
@@ -17185,8 +17185,8 @@
     },
     {
       "path": "src/features/game-review/ReviewActions.tsx",
-      "bytes": 3113,
-      "sha256": "11ad8cd079fa2b330932898f92ed019042704bc9a5183bdc682c92c7c1d5197f"
+      "bytes": 3248,
+      "sha256": "9fc9edc69a066cd038fdc62c02edcf38621ffe864b82c2cfdf4b641d09536ddf"
     },
     {
       "path": "src/features/game-review/ReviewWorkspace.css",
@@ -17195,8 +17195,8 @@
     },
     {
       "path": "src/features/game-review/ReviewWorkspace.tsx",
-      "bytes": 25547,
-      "sha256": "249060c30616233f124bc72bad559a9013ccb42be1b4514e8298eed6534088d2"
+      "bytes": 25992,
+      "sha256": "8a71e254f7ace35aff24dafe327cff9f52f1df454ad7f1c63d0af363e327d6d2"
     },
     {
       "path": "src/features/game-review/analysis.ts",
@@ -17415,13 +17415,13 @@
     },
     {
       "path": "src/features/online-game/OnlineGame.css",
-      "bytes": 6019,
-      "sha256": "1e6ad21a5a08a8e1f289fc582e9b671b077dc98bc3c64c145c60e0742a77948f"
+      "bytes": 6713,
+      "sha256": "de4353c77695e87f1c9263b2362ff629d1fc53b0a59f2632c1e94ae4a6c28b9e"
     },
     {
       "path": "src/features/online-game/OnlineGame.tsx",
-      "bytes": 17185,
-      "sha256": "a5ca1e55e1549cdfd73c5bfa5f9ddd3d5a307c806a040dfc17d66ea46033c294"
+      "bytes": 18618,
+      "sha256": "2ecab36c9ec2f83e3d16c25ff1bcd341f39909b18b8b81ccbd2448d69635d3c1"
     },
     {
       "path": "src/features/online-game/OnlineTools.css",
@@ -17435,8 +17435,8 @@
     },
     {
       "path": "src/features/online-game/client.ts",
-      "bytes": 11414,
-      "sha256": "7975df0696946b16503355e7d792b4861cd89500fcffc09a7cf413e7043c3df0"
+      "bytes": 14138,
+      "sha256": "79ef6861de031b714138db3b652cb1fbae6f66aa4128631cdfd222085d24bbe5"
     },
     {
       "path": "src/features/online-game/hosting.ts",
@@ -17445,8 +17445,8 @@
     },
     {
       "path": "src/features/online-game/protocol.ts",
-      "bytes": 10679,
-      "sha256": "f31153c41427ba758c5557ea4a835e3d229d1f52d4c0e1f2848cc74388af41bb"
+      "bytes": 14288,
+      "sha256": "d821f781ee35115ca343ab066aec397b74b5deab54098feb6a6d2e538f7920e6"
     },
     {
       "path": "src/features/liberty-lab/LibertyLab.css",
@@ -17775,8 +17775,8 @@
     },
     {
       "path": "src/features/game-review/ContinuationDialog.tsx",
-      "bytes": 4191,
-      "sha256": "b405c4bf1aae9e467cb2ca6f4262775d7a36d43c165f7d0685328596b06a072d"
+      "bytes": 4830,
+      "sha256": "06e0ff4f8cf5bfffe8159cbaf97f56834d951ec2a97cdec454a1a6c413c8a9c4"
     },
     {
       "path": "src/features/game-review/OriginalReviewReport.tsx",
@@ -17802,6 +17802,26 @@
       "path": "tests/game-review/variations.test.ts",
       "bytes": 7437,
       "sha256": "52d4c21ea150ee5e08f36b058561bd49dccea45d5335aadced0788ea014673b2"
+    },
+    {
+      "path": "handoff/ONLINE_REVIEW_CONTINUATION.md",
+      "bytes": 2988,
+      "sha256": "479abbdb585f64c3b75f2c3748fe6f77a43febedb72f9c22755bda128b7110a4"
+    },
+    {
+      "path": "scripts/online-continuation-browser.mjs",
+      "bytes": 10084,
+      "sha256": "f01276889094c3d9b8f718ce86b6fcc9b543cee626c25b9296ec7ffd21cd0cf8"
+    },
+    {
+      "path": "src/features/online-game/RoomContinuation.tsx",
+      "bytes": 2905,
+      "sha256": "312c50841c477e1766c4b67eebcd1da1789d8b888b01013a3324931b3a3b033a"
+    },
+    {
+      "path": "src/features/online-game/continuation.ts",
+      "bytes": 3418,
+      "sha256": "9be264efbfb7c313f504cb04ae351beb48d87e701bd02634fdfd8cbdbbf83c62"
     }
   ]
 }

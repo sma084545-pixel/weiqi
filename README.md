@@ -1,6 +1,8 @@
-# 围棋社 · 最新版 0.28.0
+# 围棋社 · 最新版 0.29.0
 
 **原网址：[打开学习工具](https://sma084545-pixel.github.io/weiqi/)**
+
+联机结束后，可以从复盘所选局面邀请原对手。对方核对盘面并确认后，两人进入新房间继续原执色，原棋谱与结算保留。[联机续弈说明](project/handoff/ONLINE_REVIEW_CONTINUATION.md)
 
 本版加入交互式复盘。在对局结束后打开复盘，拖动棋局滑动条到想讨论的一手，即可落子演示或切换到自由摆棋。同一个历史点可以保存多条变化，也可在变化中再分出子变化。刷新后可从本机棋谱库继续查看。
 
@@ -21,7 +23,7 @@
 - [教师工具](https://sma084545-pixel.github.io/weiqi/#/teacher)
 - [联机状态](https://sma084545-pixel.github.io/weiqi/#/play/online)
 
-旧版用户先保存对局，再点「保存已提交内容并应用」。可在页脚或[版本记录](https://sma084545-pixel.github.io/weiqi/version.json)核对 0.28.0。棋谱及变化保存在当前浏览器，可通过应用的完整备份迁移。
+旧版用户先保存对局，再点「保存已提交内容并应用」。可在页脚或[版本记录](https://sma084545-pixel.github.io/weiqi/version.json)核对 0.29.0。棋谱及变化保存在当前浏览器，可通过应用的完整备份迁移。
 
 ## 联机边界
 
@@ -50,6 +52,6 @@ pnpm start
 
 Node版本要求见package.json；默认本机/局域网服务端口4190，Ctrl+C停止。私有runtime-data/凭据/已安装依赖不在仓库。
 
-[历史工具包与可编辑教学材料](https://github.com/sma084545-pixel/weiqi/releases/latest)保留既有版本的构建、材料和交接。0.28.0 的源码和发布构建位于当前主分支，使用与复测说明见 [0.28.0 交接](project/handoff/INTERACTIVE_REVIEW.md)。
+[历史工具包与可编辑教学材料](https://github.com/sma084545-pixel/weiqi/releases/latest)保留既有版本的构建、材料和交接。0.29.0 的源码和发布构建位于当前主分支，使用与复测说明见[联机续弈交接](project/handoff/ONLINE_REVIEW_CONTINUATION.md)。
 
 当前静态清单PUBLICATION.json、SHA256SUMS.txt；源码清单project/SOURCE_INFO.json。本次课程验收见[课程说明](project/docs/advanced-courses/IMPLEMENTATION.md)、[验收报告](project/docs/advanced-courses/ACCEPTANCE.md)；KataGo验收见project/docs/katago/，先前悬浮棋盘验收在project/docs/floating-fit/。自动化、实体制造与真人教学验证分别记录；不声称提高智商、治疗压力、改善学业或保证CAS认可。第三方许可证随docs和字体目录保留。

@@ -5,10 +5,11 @@ import {browserStoragePort} from '../../core/unified-persistence';
 import {openReviewRecord} from './storage';
 import type {ReviewRecord} from './model';
 import {ReviewWorkspace} from './ReviewWorkspace';
+import type {OnlineReviewContinuation} from '../online-game/RoomContinuation';
 import {REVIEW_LIBRARY_ROUTE} from '../learning-hub/registry';
 import './ReviewWorkspace.css';
 
-export function ReviewActions({game,index,humanColor,title,onOpen,finishedOnly=false,difficulty='standard'}:{game:GameState;index:number;humanColor:Color;title:string;onOpen?:()=>void;finishedOnly?:boolean;difficulty?:AiDifficulty}){
+export function ReviewActions({game,index,humanColor,title,onOpen,finishedOnly=false,difficulty='standard',online}:{game:GameState;index:number;humanColor:Color;title:string;onOpen?:()=>void;finishedOnly?:boolean;difficulty?:AiDifficulty;online?:OnlineReviewContinuation}){
   const port=useMemo(()=>browserStoragePort(),[]),dialog=useRef<HTMLDialogElement>(null),label=useId();
   const [record,setRecord]=useState<ReviewRecord|null>(null),[tab,setTab]=useState<'overview'|'continue'>('continue'),[issue,setIssue]=useState('');
   const [openChoice,setOpenChoice]=useState(false);
@@ -39,7 +40,7 @@ export function ReviewActions({game,index,humanColor,title,onOpen,finishedOnly=f
     <dialog ref={dialog} className="review-workspace" aria-labelledby={label} onCancel={event=>{
       if(event.target===event.currentTarget){setRecord(null);gate.current=false;}
     }}>
-      {record&&<><header className="review-topbar"><div><span>{record.title}</span><h1 id={label}>交互式复盘</h1></div><button type="button" onClick={close}>返回原对局（第 {index} 步）</button></header><ReviewWorkspace initialRecord={record} initialTab={tab} initialDifficulty={difficulty} port={port} openChoice={openChoice}/></>}
+      {record&&<><header className="review-topbar"><div><span>{record.title}</span><h1 id={label}>交互式复盘</h1></div><button type="button" onClick={close}>返回原对局（第 {index} 步）</button></header><ReviewWorkspace initialRecord={record} initialTab={tab} initialDifficulty={difficulty} port={port} openChoice={openChoice} online={online}/></>}
     </dialog>
   </section>;
 }

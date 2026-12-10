@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "GITHUB-PAGES-PUBLICATION",
-  "revision": 49,
+  "revision": 50,
   "rulesetId": "GO-CLUB-AREA-1",
-  "resultVersion": "0.28.0-pages.1",
-  "programVersion": "0.28.0",
+  "resultVersion": "0.29.0-pages.1",
+  "programVersion": "0.29.0",
   "siteUrl": "https://sma084545-pixel.github.io/weiqi/",
   "sourceDirectory": "project/",
   "formalPuzzles": 30,
@@ -53,14 +53,14 @@
       "sha256": "26ae2d10fc5b45982ae4f4f593aaa93b781d4ff63a8bfe2166bc392d01cc9b50"
     },
     {
-      "path": "assets/index-CTNp3kGF.js",
-      "bytes": 1303536,
-      "sha256": "90d7b318612da1263300fb4f678ed3510d4db6a55b4e3a1e6587b4c0fca7229a"
+      "path": "assets/index-BEm0ds0k.css",
+      "bytes": 164146,
+      "sha256": "b29fce7a31015bc4082fe753c6fe5b4c4256defb4b70bcb01a190e3dbffe8c5e"
     },
     {
-      "path": "assets/index-JyFIHYhi.css",
-      "bytes": 163463,
-      "sha256": "8a769704c8e09e878238618e5fa989cef466fd12496fc297188e01730d386604"
+      "path": "assets/index-HhS2V_Sg.js",
+      "bytes": 1311519,
+      "sha256": "37ee8469de03dfe25051ae7f4ec05d9813d7547372d6aaca4487850fa1a8efff"
     },
     {
       "path": "content/formal-content-v1.json",
@@ -75,7 +75,7 @@
     {
       "path": "index.html",
       "bytes": 640,
-      "sha256": "49e23f6e1c0f6f1d8e49ecf9c7c6a74d4d9d0c3311b9696c280d346dd5388dea"
+      "sha256": "580918508728a14d6ffb1302f921f7ce73a26dd3985bceb21334132be64feb20"
     },
     {
       "path": "materials/t13/territory-counting-card.md",
@@ -90,7 +90,7 @@
     {
       "path": "offline-assets.json",
       "bytes": 411,
-      "sha256": "d4bd17014ab9376ecbc8f15a1ece7f8ac721d700c242e699ec95660e911cc40a"
+      "sha256": "824f447295b098c68773403c6b416d20b63d1224e26dcebca8b50fe4ee52f6c9"
     },
     {
       "path": "offline.html",
@@ -100,18 +100,20 @@
     {
       "path": "sw.js",
       "bytes": 3694,
-      "sha256": "227b4bfca10702ac64b19fc19c1dd7218d1f367efc8dba57d7bbf78815c26ae8"
+      "sha256": "292e333f51fe21cf202842d576020655500384be08fe268a887c7707526cb35c"
     },
     {
       "path": "version.json",
       "bytes": 569,
-      "sha256": "74f0d41854b07be8aed0ca4cb7c70b0e82670f8dcba801cb2d4fc03bc3865880"
+      "sha256": "3da512e8ecbdb5b540d7a79fe3d4cfeee0c986e432bc73ed6a0a5185bdf664b1"
     }
   ],
-  "sourceManifestSha256": "f5766007af9aaefdee96281dde89e4612297893dc75399183a65377941d392be",
+  "sourceManifestSha256": "aff65a387efc1954f12ab35ef2073c51b59cf913959fa3e8c65bb19c5287cc5d",
   "interactiveReview": true,
   "reviewVariationTree": true,
   "reviewSetupMode": true,
   "reviewContinuationDefault": "local-two-player",
-  "reviewLibraryRoute": "#/play/review"
+  "reviewLibraryRoute": "#/play/review",
+  "onlineReviewContinuation": true,
+  "onlineReviewContinuationCapability": 1
 }

@@ -6,6 +6,8 @@ import WebSocket from 'ws';
 import {createOnlineServer} from '../../server/http';
 import {fileRoomRepository,type RoomRepository} from '../../server/rooms';
 import {compactGame,readClientMessage,replayOnlineGame,type PublicRoom,type ServerMessage} from '../../src/features/online-game/protocol';
+import {continuationPoint,replayContinuation} from '../../src/features/online-game/continuation';
+import {rulesEngine} from '../../src/core/rules';
 import {game,place} from '../t01/helpers';
 
 let sequence=0;
@@ -29,8 +31,92 @@ async function peer(url:string){
   await wait(message=>message.type==='hello');disposals.push(async()=>{socket.terminate();});
   return {socket,wait,send,request,act,get room(){return room!;}};
 }
-async function pair(url:string){const black=await peer(url),created=await black.request({type:'create',nickname:'TEST 黑',size:5,komi:0});expect(created.type).toBe('joined');const white=await peer(url),joined=await white.request({type:'join',nickname:'TEST 白',code:created.room.code});expect(joined.type).toBe('joined');await black.wait(message=>message.type==='state'&&message.room.players.W?.connected===true);return {black,white,blackSeat:created.membership,whiteSeat:joined.membership,code:created.room.code};}
+async function pair(url:string,komi=0){const black=await peer(url),created=await black.request({type:'create',nickname:'TEST 黑',size:5,komi});expect(created.type).toBe('joined');const white=await peer(url),joined=await white.request({type:'join',nickname:'TEST 白',code:created.room.code});expect(joined.type).toBe('joined');await black.wait(message=>message.type==='state'&&message.room.players.W?.connected===true);return {black,white,blackSeat:created.membership,whiteSeat:joined.membership,code:created.room.code};}
 const point=(row:number,col:number)=>({type:'place',at:{row,col}});
+
+it('opens a private continuation only after both original seats confirm, preserves ko and retains the original result after restart',async()=>{
+  const {url,file}=await setup(),{black,white,code,blackSeat,whiteSeat}=await pair(url,1.5);
+  const outsiders=await peer(url);
+  const offerMessage={type:'continuation-offer',version:black.room.revision,point:{step:9,tail:''}};
+  expect((await outsiders.request(offerMessage)).code).toBe('NOT_IN_ROOM');
+  await black.request({type:'enable-continuation'});
+  expect((await black.request(offerMessage)).code).toBe('CONTINUATION_NEEDS_FINISHED');
+  for(const [index,[row,col]] of [[0,1],[1,1],[1,0],[0,2],[2,1],[2,2],[4,4],[1,3],[1,2]].entries()){
+    const player=index%2===0?black:white,other=player===black?white:black;
+    expect((await player.act(point(row,col))).type).toBe('state');
+    await other.wait(message=>message.type==='state'&&message.room.record.events.length===index+1);
+  }
+  await white.act({type:'resign'});
+  await black.wait(message=>message.type==='state'&&message.room.record.events.length===10);
+  const original=black.room.record,revision=black.room.revision;
+  const offerAt=(step:number,tail='')=>black.request({type:'continuation-offer',version:revision,point:{step,tail}});
+  expect((await offerAt(9)).code).toBe('CONTINUATION_PEER_UNAVAILABLE');
+  await white.request({type:'enable-continuation'});
+  expect((await offerAt(9,'bb')).code).toBe('CONTINUATION_BAD_POINT');
+  expect((await offerAt(11)).code).toBe('CONTINUATION_BAD_POINT');
+  const first=(await offerAt(9)).continuation.offer;
+  expect(first).toMatchObject({by:'B',hand:9,point:{step:9,tail:''}});
+  await white.wait(message=>message.type==='continuation-state'&&message.continuation.offer?.id===first.id);
+  expect((await black.request({type:'continuation-answer',id:first.id,accept:true})).code).toBe('CONTINUATION_WRONG_SEAT');
+  expect((await black.request({type:'continuation-enter',id:first.id})).code).toBe('CONTINUATION_UNAVAILABLE');
+  expect((await white.request({type:'continuation-answer',id:first.id,accept:false})).continuation.ready).toEqual([]);
+  expect((await white.request({type:'continuation-answer',id:first.id,accept:true})).code).toBe('CONTINUATION_UNAVAILABLE');
+  const pending=(await offerAt(9)).continuation.offer;
+  const accepted=await white.request({type:'continuation-answer',id:pending.id,accept:true});
+  expect(accepted.continuation).toMatchObject({offer:null,ready:[{id:pending.id,sourceCode:code,hand:9,toPlay:'W',floor:9}]});
+  expect((await white.request({type:'continuation-answer',id:pending.id,accept:true})).code).toBe('CONTINUATION_UNAVAILABLE');
+  const target=accepted.continuation.ready[0].code;
+  expect(target).not.toBe(code);
+  expect((await outsiders.request({type:'join',nickname:'TEST 访客',code:target})).code).toBe('ROOM_FULL');
+  const joinedBlack=await black.request({type:'continuation-enter',id:pending.id});
+  const joinedWhite=await white.request({type:'continuation-enter',id:pending.id});
+  await black.wait(message=>message.type==='state'&&message.room.code===target&&Boolean(message.room.players.W?.connected));
+  expect(joinedBlack.membership).toMatchObject({code:target,color:'B'});
+  expect(joinedWhite.membership).toMatchObject({code:target,color:'W'});
+  expect(joinedWhite.membership.token).not.toBe(whiteSeat.token);
+  expect(replayOnlineGame(white.room.record)).toMatchObject({phase:'playing',toPlay:'W',komi:1.5,captures:{B:1,W:0}});
+  expect((await white.act({type:'request-undo'})).code).toBe('CONTINUATION_UNDO_FLOOR');
+  expect((await white.act(point(1,1))).code).toBe('SUPERKO');
+  expect((await white.act(point(3,4))).type).toBe('state');
+  await black.wait(message=>message.type==='state'&&message.room.code===target&&message.room.record.events.length===10);
+  expect((await black.act(point(4,3))).type).toBe('state');
+  await white.wait(message=>message.type==='state'&&message.room.code===target&&message.room.record.events.length===11);
+  expect((await white.act(point(1,1))).type).toBe('state');
+  const returned=await black.request({type:'continuation-return',token:blackSeat.token});
+  expect(returned.room.record).toEqual(original);
+  expect(returned.room.revision).toBe(revision);
+  expect(replayOnlineGame(returned.room.record).result).toMatchObject({reason:'resign',winner:'B'});
+  const disk=await readFile(file,'utf8');
+  expect(disk).not.toContain(joinedWhite.membership.token);
+  expect(disk).not.toContain(blackSeat.token);
+  const restarted=await setup(undefined,file),newOriginalSeat=await peer(restarted.url);
+  expect((await newOriginalSeat.request({type:'resume',code,token: blackSeat.token})).room.record).toEqual(original);
+  const restored=(await newOriginalSeat.request({type:'enable-continuation'})).continuation;
+  expect(restored.ready[0].code).toBe(target);
+  expect((await newOriginalSeat.request({type:'continuation-enter',id:pending.id})).room.record.events).toHaveLength(12);
+},20000);
+
+it('replays a review variation from the common original prefix and reopens scored endings without changing the source',()=>{
+  const state=place(place(game(5),0,0),1,1),fork=place(state,3,3),source=place(state,2,2);
+  const point=continuationPoint(source,fork);
+  expect(point).toEqual({step:2,tail:'dd'});
+  const chosen=replayContinuation(source,point);
+  expect(chosen?.board).toEqual(fork.board);
+  expect(chosen?.history).toEqual(fork.history);
+  expect(replayContinuation(source,{step:3,tail:'cc'})).toBeNull();
+  const initial=game(5);
+  const pass1=rulesEngine.applyPass(initial,'B');
+  if(!pass1.ok)throw Error(pass1.error.code);
+  const pass2=rulesEngine.applyPass(pass1.value.nextState,'W');
+  if(!pass2.ok)throw Error(pass2.error.code);
+  const neutralPoints=initial.board.flatMap((line,row)=>line.map((_,col)=>({row,col})));
+  const scored=rulesEngine.confirmScore(pass2.value.nextState,{deadStones:[],neutralPoints,confirmedBy:['B','W']});
+  if(!scored.ok)throw Error(scored.error.code);
+  const resumed=replayContinuation(scored.value,{step:3,tail:''});
+  expect(resumed).toMatchObject({phase:'playing',toPlay:'B',consecutivePasses:0,board:scored.value.board,history:scored.value.history});
+  expect(resumed?.moves.at(-1)?.type).toBe('resume');
+  expect(scored.value.phase).toBe('finished');
+});
 
 describe('online protocol and independent replay',()=>{
   it('rejects extra board/color claims and unknown versions before handling',()=>{

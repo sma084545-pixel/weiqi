@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "version": "0.28.0",
+  "version": "0.29.0",
   "resources": [
     "./ONLINE_SETUP.md",
     "./app.webmanifest",
-    "./assets/index-CTNp3kGF.js",
-    "./assets/index-JyFIHYhi.css",
+    "./assets/index-BEm0ds0k.css",
+    "./assets/index-HhS2V_Sg.js",
     "./content/formal-content-v1.json",
     "./favicon.svg",
     "./index.html",

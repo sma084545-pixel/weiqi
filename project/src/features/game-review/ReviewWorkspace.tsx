@@ -24,6 +24,7 @@ import {useWholeGameReview} from './useWholeGameReview';
 import {ContinuationDialog} from './ContinuationDialog';
 import {OriginalReviewReport} from './OriginalReviewReport';
 import {VariationList} from './VariationList';
+import type {OnlineReviewContinuation} from '../online-game/RoomContinuation';
 import {
   appendVariationEvents, attachVariation, lineById, lineLength, modeLabels, newVariation, replaceVariation,
   resumableVariation, reviewLines, reviewPath, shownGame, variationSubtree, type AssistantSettings, type ContinuationMode,
@@ -44,12 +45,13 @@ function matchAt(path: Extract<ReviewPath, {kind: 'game'}>, line: PlayVariation,
     : restored.value;
 }
 
-export function ReviewWorkspace({initialRecord, initialTab, initialDifficulty = 'standard', port, openChoice = false}: {
+export function ReviewWorkspace({initialRecord, initialTab, initialDifficulty = 'standard', port, openChoice = false, online}: {
   initialRecord: ReviewRecord;
   initialTab: 'overview' | 'continue';
   initialDifficulty?: AiDifficulty;
   port: StoragePort;
   openChoice?: boolean;
+  online?: OnlineReviewContinuation;
 }) {
   const [record, setRecord] = useState(initialRecord);
   const latest = useRef(record);
@@ -190,8 +192,12 @@ export function ReviewWorkspace({initialRecord, initialTab, initialDifficulty = 
     }
   };
 
-  const start = async (mode: ContinuationMode | 'setup', assistant?: AssistantSettings, setupTurn?: Color) => {
+  const start = async (mode: ContinuationMode | 'setup' | 'online', assistant?: AssistantSettings, setupTurn?: Color) => {
     try {
+      if(mode==='online'){
+        if(path.kind==='game'&&online?.canInvite&&online.invite(shownGame(path,point.step)))setChoice(null);
+        return;
+      }
       const current = latest.current;
       const line = newVariation(current, point, mode, assistant, setupTurn);
       const source = active ? replaceVariation(current, {...active, cursor: point.step}) : {...current, cursor: point.step};
@@ -327,6 +333,7 @@ export function ReviewWorkspace({initialRecord, initialTab, initialDifficulty = 
             <button type="button" disabled={!active || point.step >= max || !canEdit} onClick={() => {moveCursor(point.step + 1);saveCursor(point.step + 1);}}>重做</button>
             {active && <button type="button" onClick={returnToOriginal}>返回主线</button>}
           </div>
+          {online?.panel}
           {setup && <div className="review-buttons" role="group" aria-label="摆棋工具">
             {([['B', '放黑子'], ['W', '放白子'], [null, '移除棋子']] as const).map(([stone, text]) =>
               <button type="button" key={text} aria-pressed={paint === stone} onClick={() => setPaint(stone)}>{text}</button>)}
@@ -382,6 +389,7 @@ export function ReviewWorkspace({initialRecord, initialTab, initialDifficulty = 
       onConfirm={() => {if (confirm === 'delete') deleteBranch();else if (match) {applyMatch(resignGame(match));setConfirm(null);}}}/>
     {choice && <ContinuationDialog initialMode={choice} humanColor={record.humanColor} difficulty={initialDifficulty}
       nextColor={nextColor} size={size} fromSetup={!!setup} saving={saving} issue={issue}
+      online={online&&{enabled:online.canInvite&&path.kind==='game'&&game?.setup.id===record.game.setup.id&&!loaded.error}}
       onClose={() => {setChoice(null);setIssue('');}} onStart={start}/>}
     {session?.line.assistant?.mode === 'ai' && <section className="review-branch">
       <AiGame initial={{match: session.match, options: {humanColor: session.line.assistant.humanColor, difficulty: session.line.assistant.difficulty}}}
