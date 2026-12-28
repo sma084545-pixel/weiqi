@@ -1,11 +1,13 @@
 ---
 schemaVersion: 1
 id: DOC-README
-revision: 37
+revision: 38
 rulesetId: GO-CLUB-AREA-1
 ---
 
-# 围棋社工具包 · 0.29.0
+# 围棋社工具包 · 0.30.0
+
+[互动挑战题](https://sma084545-pixel.github.io/weiqi/#/challenges)包含 653 道题，分为五档难度。可搜索「入门 角部做活」或「征子」，也可按标签、题集和进度选题。见[来源、许可和验证方法](content/practice/README.md)。
 
 联机对局结束后，打开交互复盘并选择「从当前盘面继续 → 邀请原对手联机续弈」。对方确认后，双方可加入同一个独立房间，继续原执色和历史。从新房可返回原房间查看棋谱及结果。使用和部署说明见[联机续弈交接](handoff/ONLINE_REVIEW_CONTINUATION.md)。
 

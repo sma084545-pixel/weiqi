@@ -47,7 +47,7 @@ try {
     });
     await page.goto(new URL('#/play/online',base).href);
     await page.locator('.connection-badge').getByText('服务已连接',{exact:true}).waitFor({timeout:70000});
-    assert.equal(await page.locator('.app-version').textContent(),'版本 0.29.0');
+    assert.equal(await page.locator('.app-version').textContent(),'版本 0.30.0');
   }
   await black.getByLabel('联机棋盘尺寸').selectOption('5');
   await black.getByLabel('白方贴目').fill('1.5');
@@ -163,7 +163,7 @@ try {
   assert.deepEqual(issues,[]);
   if(publicSite)assert.deepEqual([...connections],['wss://weiqi-rooms.onrender.com/api/online/ws']);
   const report={schemaVersion:1,id:'ONLINE-REVIEW-CONTINUATION-BROWSER',revision:1,rulesetId:'GO-CLUB-AREA-1',
-    status:'passed',website:base.href,programVersion:'0.29.0',browserEngines:browsers.map(browser=>`${browser.browserType().name()} ${browser.version()}`),
+    status:'passed',website:base.href,programVersion:'0.30.0',browserEngines:browsers.map(browser=>`${browser.browserType().name()} ${browser.version()}`),
     connections:[...connections],originalEvents:source.events.length,inheritedEvents:9,newEvents:3,checks,issues};
   await writeFile(join(output,'browser-pass.json'),JSON.stringify(report,null,2)+'\n');
   console.log(JSON.stringify(report));

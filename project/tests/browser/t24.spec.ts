@@ -78,7 +78,7 @@ test('T24 continuous learner to teacher journey, offline save and recovery',asyn
     await expect(page.locator('.full-game-page')).toHaveAttribute('data-phase','finished');
     await page.screenshot({path:evidence+'/full-game.png',fullPage:true});
   });
-  const open=async(id:string)=>{const back=page.getByRole('button',{name:'返回列表',exact:true});if(await back.isVisible())await back.click();else await page.goto('/#/challenges');await page.locator('.puzzle-card').filter({hasText:id}).getByRole('button',{name:/作答/}).click();};
+  const open=async(id:string)=>{const back=page.getByRole('button',{name:'返回列表',exact:true});if(await back.isVisible())await back.click();else await page.goto('/#/challenges');await page.getByRole('searchbox').fill(id);await page.locator('.puzzle-card').filter({hasText:id}).getByRole('button',{name:/作答/}).click();};
   await step('正式题分层提示、重试与正确数值',async()=>{
     await open('LIB-001');await page.getByRole('button',{name:'显示提示'}).first().click();
     await expect(page.getByText('沿线找上下左右相邻的空点。')).toBeVisible();
@@ -135,7 +135,7 @@ test('T24 continuous learner to teacher journey, offline save and recovery',asyn
   });
   await step(process.env.T24_ONLINE_ONLY==='1'?'在线刷新与草稿恢复（不声称离线通过）':'真正禁网后刷新题库与草稿仍可用',async()=>{
     await page.goto('/#/teacher/offline-data');await expect(page.getByRole('heading',{name:'已可离线'})).toBeVisible({timeout:20_000});
-    if(process.env.T24_ONLINE_ONLY!=='1')await context.setOffline(true);await page.reload();await page.goto('/#/challenges');await expect(page.getByText('30道正式题可用')).toBeVisible();
+    if(process.env.T24_ONLINE_ONLY!=='1')await context.setOffline(true);await page.reload();await page.goto('/#/challenges');await expect(page.getByRole('heading',{name:'653 道可选'})).toBeVisible();
     await page.goto('/#/teacher/editor');await expect(page.getByLabel('列表标题')).toHaveValue('T24 自动化测试草稿，非正式题');
     await page.screenshot({path:evidence+'/offline-editor.png',fullPage:true});
   });

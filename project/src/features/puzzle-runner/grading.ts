@@ -55,7 +55,7 @@ export function findTreeNode(puzzle:Puzzle,nodeId:string){
   return puzzle.answer.type==='move-tree'?puzzle.answer.nodes.find(node=>node.nodeId===nodeId):undefined;
 }
 
-export function gradeTreeMove(puzzle:Puzzle,state:GameState,nodeId:string,at:Coord):GradeResult{
+export function gradeTreeMove(puzzle:Puzzle,state:GameState,nodeId:string,at:Coord,preferredReply?:Coord):GradeResult{
   if(puzzle.answer.type!=='move-tree')return {verdict:'invalid',message:'这道题不是落子变化题。'};
   const move={type:'place' as const,color:state.toPlay,at};
   const trial=tryMove(state,move);
@@ -63,7 +63,8 @@ export function gradeTreeMove(puzzle:Puzzle,state:GameState,nodeId:string,at:Coo
   const parent=findTreeNode(puzzle,nodeId);
   const child=parent?.children.map(id=>findTreeNode(puzzle,id)).find(candidate=>candidate&&moveKey(candidate.move)===moveKey(move));
   if(!child)return {verdict:'unknown',message:'这手合法，但当前答案树没有覆盖。',detail:'它不会记作错误；可以保留局面自由试下，或请同伴讨论。',state:trial.value.nextState};
-  const replyNode=child.children.map(id=>findTreeNode(puzzle,id)).find((candidate):candidate is TreeNode=>Boolean(candidate?.move&&candidate.move.color===trial.value.nextState.toPlay&&candidate.move.type!=='resign'));
+  const replies=child.children.map(id=>findTreeNode(puzzle,id)).filter((candidate):candidate is TreeNode=>Boolean(candidate?.move&&candidate.move.color===trial.value.nextState.toPlay&&candidate.move.type!=='resign'));
+  const replyNode=replies.find(n=>preferredReply&&n.move?.type==='place'&&pointKey(n.move.at)===pointKey(preferredReply))??replies[0];
   return {
     verdict:child.outcome,
     message:child.outcome==='success'?'这条变化达到本题已核查标准。':child.outcome==='failure'?'这手已有核查过的反驳。':'这手在已核查变化中，请看对方回应。',

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "GITHUB-PAGES-PUBLICATION",
-  "revision": 50,
+  "revision": 51,
   "rulesetId": "GO-CLUB-AREA-1",
-  "resultVersion": "0.29.0-pages.1",
-  "programVersion": "0.29.0",
+  "resultVersion": "0.30.0-pages.1",
+  "programVersion": "0.30.0",
   "siteUrl": "https://sma084545-pixel.github.io/weiqi/",
   "sourceDirectory": "project/",
   "formalPuzzles": 30,
@@ -53,14 +53,14 @@
       "sha256": "26ae2d10fc5b45982ae4f4f593aaa93b781d4ff63a8bfe2166bc392d01cc9b50"
     },
     {
-      "path": "assets/index-BEm0ds0k.css",
-      "bytes": 164146,
-      "sha256": "b29fce7a31015bc4082fe753c6fe5b4c4256defb4b70bcb01a190e3dbffe8c5e"
+      "path": "assets/index-AVqFHfiD.css",
+      "bytes": 173924,
+      "sha256": "7ea98e829eefcfc8bd9b2faffa7ac206925e609fbf674fbb83b15abba98fe2a0"
     },
     {
-      "path": "assets/index-HhS2V_Sg.js",
-      "bytes": 1311519,
-      "sha256": "37ee8469de03dfe25051ae7f4ec05d9813d7547372d6aaca4487850fa1a8efff"
+      "path": "assets/index-CNE4JEw9.js",
+      "bytes": 1552809,
+      "sha256": "52fde98ea6586622440eade4bc98159f7f6f5f4a0e64dfb7112e7b49dcc9756b"
     },
     {
       "path": "content/formal-content-v1.json",
@@ -75,7 +75,7 @@
     {
       "path": "index.html",
       "bytes": 640,
-      "sha256": "580918508728a14d6ffb1302f921f7ce73a26dd3985bceb21334132be64feb20"
+      "sha256": "92aed378a332d520f8fee6c5114e4c5a73f141f3e43dab89babe596f830e511a"
     },
     {
       "path": "materials/t13/territory-counting-card.md",
@@ -90,7 +90,7 @@
     {
       "path": "offline-assets.json",
       "bytes": 411,
-      "sha256": "824f447295b098c68773403c6b416d20b63d1224e26dcebca8b50fe4ee52f6c9"
+      "sha256": "7a4eebb0cee774462ed3c224f7dca27c98560754ac261274f2619dcb9accf613"
     },
     {
       "path": "offline.html",
@@ -100,20 +100,36 @@
     {
       "path": "sw.js",
       "bytes": 3694,
-      "sha256": "292e333f51fe21cf202842d576020655500384be08fe268a887c7707526cb35c"
+      "sha256": "b5a5138d5249821f7af1fcefb46758b05f1413eb068d16897b089616a1b5b3db"
     },
     {
       "path": "version.json",
       "bytes": 569,
-      "sha256": "3da512e8ecbdb5b540d7a79fe3d4cfeee0c986e432bc73ed6a0a5185bdf664b1"
+      "sha256": "11b7199850f38d6929be491cf058c8587eb7b04bd3dafc0603e1c08750b0cc78"
     }
   ],
-  "sourceManifestSha256": "aff65a387efc1954f12ab35ef2073c51b59cf913959fa3e8c65bb19c5287cc5d",
+  "sourceManifestSha256": "326e2d9f9e945352176aacf1560b2d0464240eecdfa9e6a3acdca5537b43f70d",
   "interactiveReview": true,
   "reviewVariationTree": true,
   "reviewSetupMode": true,
   "reviewContinuationDefault": "local-two-player",
   "reviewLibraryRoute": "#/play/review",
   "onlineReviewContinuation": true,
-  "onlineReviewContinuationCapability": 1
+  "onlineReviewContinuationCapability": 1,
+  "practicePuzzles": 623,
+  "availablePuzzles": 653,
+  "practiceSets": {
+    "weekly": 180,
+    "reading": 60,
+    "corner": 383
+  },
+  "practiceLevels": [
+    230,
+    170,
+    133,
+    60,
+    60
+  ],
+  "practiceTopics": 16,
+  "practiceTags": 86
 }

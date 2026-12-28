@@ -44,7 +44,7 @@ test('published links resolve, unknown routes recover, and the former puzzle rou
   const routeLinks=await page.locator('a[href^="#/"]').evaluateAll(links=>links.map(link=>link.getAttribute('href')!));
   for(const route of routeLinks)expect(moduleRegistry.resolve(route),route).toMatchObject({ok:true});
   await page.goto('/#/does-not-exist');await expect(page.getByRole('heading',{name:'没有找到这个页面'})).toBeVisible();await expect(page.getByRole('link',{name:'返回学习路线'})).toBeVisible();
-  await page.goto('/#/challenge/try-one');await expect(page.getByRole('heading',{name:'互动挑战题'})).toBeVisible();await expect(page.getByText('30道正式题可用')).toBeVisible();
+  await page.goto('/#/challenge/try-one');await expect(page.getByRole('heading',{name:'互动挑战题'})).toBeVisible();await expect(page.getByRole('heading',{name:'653 道可选'})).toBeVisible();
 });
 
 for(const width of [360,768,1280]){

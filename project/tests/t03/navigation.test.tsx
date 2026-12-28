@@ -49,7 +49,7 @@ describe('T03 navigation and recovery',()=>{
   });
   it('shows recovery for unknown routes and keeps the old puzzle address usable',()=>{
     renderAt('#/missing');expect(text()).toContain('没有找到这个页面');expect(host.querySelector('a[href="#/route"]')).not.toBeNull();
-    go('#/challenge/try-one');expect(text()).toContain('互动挑战题');expect(text()).toContain('30道正式题可用');
+    go('#/challenge/try-one');expect(text()).toContain('互动挑战题');expect(text()).toContain('653 道可选');
   });
   it('records recent location, restores it after remount, and clears progress without content',()=>{
     localStorage.setItem('go-club:v1:DEV-LIB-001','content-stays');

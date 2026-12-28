@@ -8,6 +8,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import type {BoardMarker,BoardProps} from '../core/rules/contract';
+import type {Viewport} from '../core/content.generated';
 import {displayCoord,inBounds} from '../core/coordinates';
 import {COLUMNS} from '../core/constants';
 import {boardStarPoints} from '../core/board-star-points';
@@ -43,15 +44,20 @@ function markerNode(marker:BoardMarker){
 export function Board({
   size,board,label,mode='select',disabled=false,selected,onSelect,onPlay,
   focusPoint,onFocusChange,markers=[],unavailablePoints=[],showCoordinates=true,
-  displayMode='standard',zoom=1,resetViewKey=0,
-}:BoardProps){
+  displayMode='standard',zoom=1,resetViewKey=0,region,
+}:BoardProps & {region?:Viewport|null}){
   const descriptionId=useId();
   const issueId=useId();
   const viewport=useRef<HTMLDivElement>(null);
   const grid=useRef<HTMLDivElement>(null);
   const cells=useRef(new Map<number,HTMLButtonElement>());
   const [internalFocus,setInternalFocus]=useState({row:0,col:0});
-  const indices=useMemo(()=>Array.from({length:size},(_,i)=>i),[size]);
+  // A square view changes only the displayed intersections, never the board or its coordinates.
+  const row0=region?.rowStart??0,col0=region?.colStart??0;
+  const count=region?region.colEnd-col0+1:size;
+  const indices=useMemo(()=>Array.from({length:count},(_,i)=>i),[count]);
+  const rows=indices.map(i=>i+row0),cols=indices.map(i=>i+col0);
+  const lastRow=row0+count-1,lastCol=col0+count-1;
   const stars=useMemo(()=>new Set(boardStarPoints(size).map(at=>pointKey(at.row,at.col))),[size]);
   const unavailable=useMemo(()=>new Set(unavailablePoints.filter(p=>inBounds(p,size)).map(p=>pointKey(p.row,p.col))),[size,unavailablePoints]);
   const validMarkers=useMemo(()=>markers.filter(m=>inBounds(m.at,size)).slice().sort((a,b)=>MARKER_ORDER[a.kind]-MARKER_ORDER[b.kind]),[markers,size]);
@@ -62,15 +68,18 @@ export function Board({
   },[validMarkers]);
   const invalidMarkerCount=markers.length-validMarkers.length;
   const requestedFocus=focusPoint&&inBounds(focusPoint,size)?focusPoint:internalFocus;
-  const activeFocus=inBounds(requestedFocus,size)?requestedFocus:{row:0,col:0};
+  const activeFocus={
+    row:Math.min(lastRow,Math.max(row0,requestedFocus.row)),
+    col:Math.min(lastCol,Math.max(col0,requestedFocus.col)),
+  };
   const activeIndex=activeFocus.row*size+activeFocus.col;
   const normalizedZoom=Number.isFinite(zoom)?Math.min(1.5,Math.max(.75,zoom)):1;
   const minPoint=displayMode==='projector'?40:32;
   const idealPoint=displayMode==='projector'?64:54;
   const style={
-    '--board-min':`${Math.round(size*minPoint*normalizedZoom+2)}px`,
-    '--board-ideal':`${Math.round(size*idealPoint*normalizedZoom+2)}px`,
-    '--board-size':size,
+    '--board-min':`${Math.round(count*minPoint*normalizedZoom+2)}px`,
+    '--board-ideal':`${Math.round(count*idealPoint*normalizedZoom+2)}px`,
+    '--board-size':count,
   } as CSSProperties;
 
   useEffect(()=>{
@@ -94,9 +103,9 @@ export function Board({
 
   const navigate=(event:KeyboardEvent<HTMLButtonElement>,row:number,col:number)=>{
     const next:Record<string,[number,number]>={
-      ArrowUp:[Math.max(0,row-1),col],ArrowDown:[Math.min(size-1,row+1),col],
-      ArrowLeft:[row,Math.max(0,col-1)],ArrowRight:[row,Math.min(size-1,col+1)],
-      Home:[row,0],End:[row,size-1],
+      ArrowUp:[Math.max(row0,row-1),col],ArrowDown:[Math.min(lastRow,row+1),col],
+      ArrowLeft:[row,Math.max(col0,col-1)],ArrowRight:[row,Math.min(lastCol,col+1)],
+      Home:[row,col0],End:[row,lastCol],
     };
     if(!next[event.key])return;
     event.preventDefault();moveFocus(...next[event.key]);
@@ -104,15 +113,15 @@ export function Board({
 
   return <figure className={`shared-board display-${displayMode}`} data-board-size={size} data-board-mode={mode}>
     <figcaption id={descriptionId} className="visually-hidden">{label}。方向键移动焦点；可操作模式中按 Enter 或空格执行。</figcaption>
-    <div ref={viewport} className="board-viewport" aria-label={`${size}路完整棋盘区域，局部滚动`} tabIndex={-1}>
+    <div ref={viewport} className="board-viewport" aria-label={region?`${size}路棋盘局部放大`:`${size}路完整棋盘区域，局部滚动`} tabIndex={-1}>
       <div className={`board-frame${showCoordinates?'':' coordinates-hidden'}`} style={style}>
-        {showCoordinates&&<div className="column-labels" aria-hidden="true">{indices.map(col=><span key={col}>{COLUMNS[col]}</span>)}</div>}
-        {showCoordinates&&<div className="row-labels" aria-hidden="true">{indices.map(row=><span key={row}>{size-row}</span>)}</div>}
+        {showCoordinates&&<div className="column-labels" aria-hidden="true">{cols.map(col=><span key={col}>{COLUMNS[col]}</span>)}</div>}
+        {showCoordinates&&<div className="row-labels" aria-hidden="true">{rows.map(row=><span key={row}>{size-row}</span>)}</div>}
         <div ref={grid} className="board-grid" role="grid" aria-labelledby={descriptionId} aria-describedby={invalidMarkerCount?issueId:undefined} aria-rowcount={size} aria-colcount={size}>
           <svg className="board-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            {indices.map(i=>{const p=(i+.5)*100/size,edge=50/size;return <g key={i}><line data-board-line-axis="horizontal" x1={edge} x2={100-edge} y1={p} y2={p}/><line data-board-line-axis="vertical" y1={edge} y2={100-edge} x1={p} x2={p}/></g>;})}
+            {indices.map(i=>{const p=(i+.5)*100/count,edge=50/count;return <g key={i}><line data-board-line-axis="horizontal" x1={col0?0:edge} x2={lastCol===size-1?100-edge:100} y1={p} y2={p}/><line data-board-line-axis="vertical" y1={row0?0:edge} y2={lastRow===size-1?100-edge:100} x1={p} x2={p}/></g>;})}
           </svg>
-          {indices.map(row=><div className="board-row" role="row" key={row}>{indices.map(col=>{
+          {rows.map(row=><div className="board-row" role="row" key={row}>{cols.map(col=>{
             const value=board[row]?.[col]??null;
             const index=row*size+col;
             const key=pointKey(row,col);

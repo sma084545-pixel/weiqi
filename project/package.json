@@ -1,6 +1,6 @@
 {
   "name": "go-club",
-  "version": "0.29.0",
+  "version": "0.30.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -22,6 +22,7 @@
     "test:engine-capacity": "node scripts/engine-capacity.mjs",
     "validate:t09": "node --import tsx content/tools/validate.mjs",
     "test:t09-grader": "node content/tools/test-grade.mjs",
+    "validate:practice": "node --import tsx scripts/validate-practice.ts && python3 scripts/check-reading.py",
     "test:t10": "vitest run tests/t10",
     "test:t10-browser": "playwright test tests/browser/t10.spec.ts --workers=1",
     "test:t11": "vitest run tests/t11",

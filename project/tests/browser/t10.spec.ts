@@ -4,16 +4,16 @@ import {expect,test} from '@playwright/test';
 const evidence='output/playwright/t10';
 test.beforeAll(async()=>{await mkdir(evidence,{recursive:true});});
 const openCard=async(page:import('@playwright/test').Page,id:string)=>{
-  await page.goto('/#/challenges');const card=page.locator('.puzzle-card').filter({hasText:id});await expect(card).toBeVisible();await card.getByRole('button',{name:/作答/}).click();await expect(page.getByText(new RegExp(`${id} · 修订 1`))).toBeVisible();
+  await page.goto('/#/challenges');await page.getByRole('searchbox').fill(id);const card=page.locator('.puzzle-card').filter({hasText:id});await expect(card).toBeVisible();await card.getByRole('button',{name:/作答/}).click();await expect(page.getByText(new RegExp(`${id} · 修订 1`))).toBeVisible();
 };
 
 test('catalog exposes six categories, text difficulty filters, and no competitive pressure',async({page})=>{
   await page.setViewportSize({width:1280,height:900});await page.goto('/#/challenges');
-  await expect(page.getByRole('heading',{name:'互动挑战题'})).toBeVisible();await expect(page.locator('.puzzle-card')).toHaveCount(30);
-  for(const name of ['气与连接','提子与打吃','连接与切断','眼与基础死活','面积与终局','开放讨论'])await expect(page.getByRole('button',{name:new RegExp(name)})).toBeVisible();
-  for(const name of ['入门','进阶','自选挑战'])await expect(page.getByRole('button',{name})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'互动挑战题'})).toBeVisible();await expect(page.getByRole('heading',{name:'653 道可选'})).toBeVisible();await expect(page.locator('.puzzle-card')).toHaveCount(18);
+  for(const name of ['气与连接','提子与打吃','连接与切断','眼与基础死活','面积与终局','开放讨论'])await expect(page.getByRole('option',{name,exact:true})).toHaveCount(1);
+  for(const name of ['入门','基础','进阶','提高','高阶'])await expect(page.getByRole('button',{name})).toBeVisible();
   const text=await page.locator('main').innerText();expect(text).not.toMatch(/schemaVersion|solutionChecked/);await expect(page.locator('[data-testid="timer"],[data-testid="leaderboard"]')).toHaveCount(0);
-  await page.getByRole('button',{name:/开放讨论/}).click();await expect(page.locator('.puzzle-card')).toHaveCount(5);
+  await page.getByLabel('类别',{exact:true}).selectOption('开放讨论');await expect(page.locator('.puzzle-card')).toHaveCount(5);
   await page.screenshot({path:`${evidence}/1280-catalog.png`,fullPage:true});
 });
 
@@ -38,7 +38,7 @@ test('move tree accepts multiple verified solutions, keeps legal uncovered moves
 test('authored refutation plays once, back restores the prior frame, and rapid switching cancels it',async({page})=>{
   await openCard(page,'CAP-001');await page.locator('[data-row="1"][data-col="3"]').click();await expect(page.getByText('正在播放题目回应…')).toBeVisible();await expect(page.locator('[data-row="2"][data-col="3"]')).toHaveAttribute('data-stone','empty');await page.waitForTimeout(650);await expect(page.locator('[data-row="2"][data-col="3"]')).toHaveAttribute('data-stone','W');await expect(page.getByText('题目中的合法反驳已经走出。')).toBeVisible();
   await page.getByRole('button',{name:'回退一步'}).click();await expect(page.locator('[data-row="2"][data-col="3"]')).toHaveAttribute('data-stone','empty');
-  await page.getByRole('button',{name:'重置本题'}).click();await page.locator('[data-row="1"][data-col="3"]').click();await page.getByRole('button',{name:/返回题目列表/}).click();await page.locator('.puzzle-card').filter({hasText:'LIB-001'}).getByRole('button',{name:/作答/}).click();await page.waitForTimeout(650);await expect(page.getByText(/LIB-001 · 修订 1/)).toBeVisible();await expect(page.locator('[data-row="2"][data-col="3"]')).toHaveAttribute('data-stone','empty');
+  await page.getByRole('button',{name:'重置本题'}).click();await page.locator('[data-row="1"][data-col="3"]').click();await page.getByRole('button',{name:/返回题目列表/}).click();await page.getByRole('searchbox').fill('LIB-001');await page.locator('.puzzle-card').filter({hasText:'LIB-001'}).getByRole('button',{name:/作答/}).click();await page.waitForTimeout(650);await expect(page.getByText(/LIB-001 · 修订 1/)).toBeVisible();await expect(page.locator('[data-row="2"][data-col="3"]')).toHaveAttribute('data-stone','empty');
 });
 
 test('hints reveal in three levels, retry hides them, revision-keyed result survives refresh, and free play restores the original task',async({page})=>{

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "GITHUB-CURRENT-SOURCE",
-  "revision": 50,
+  "revision": 51,
   "rulesetId": "GO-CLUB-AREA-1",
-  "resultVersion": "0.29.0-pages.1",
-  "programVersion": "0.29.0",
+  "resultVersion": "0.30.0-pages.1",
+  "programVersion": "0.30.0",
   "sourceBuild": "pnpm install --frozen-lockfile && pnpm build",
   "note": "当前 Git 提交的可构建源码与材料。源码清单自身、安装的依赖、本机数据和工程构建目录排除。",
   "files": [
@@ -25,8 +25,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 32297,
-      "sha256": "823875cdafe8fb0939e60f3e44b6cdc929211347cc571e91e1c59e10167321d1"
+      "bytes": 32673,
+      "sha256": "fd3670cb5fe6b17b5c8ffb52105da8955eca44ee03328af4e2b4f20719fa38e5"
     },
     {
       "path": "MERGE_C_RELEASE_MANIFEST.json",
@@ -35,8 +35,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 12981,
-      "sha256": "8d2a3a37f50d0ac31ff842b4716f3674a05d80e42ea800c4de1433960e5fe935"
+      "bytes": 13255,
+      "sha256": "f423f7128d83bbe98b175ffe270aab110da42423e8cd5c0da25e8625b94332ae"
     },
     {
       "path": "README_MERGE_C.md",
@@ -55,8 +55,8 @@
     },
     {
       "path": "package.json",
-      "bytes": 4420,
-      "sha256": "5622c5ec2bdc5eae3dfcf462f9ce8122321aaaaa0c68c83d74f4ed7066986846"
+      "bytes": 4531,
+      "sha256": "109616d850311d8d94a37d7fe2fbb06a3962991fc1a6aaa58f256a026b365102"
     },
     {
       "path": "playwright.advanced-regression.config.ts",
@@ -4255,8 +4255,8 @@
     },
     {
       "path": "tests/t03/navigation.test.tsx",
-      "bytes": 4458,
-      "sha256": "9ba7fac0b7ce61c3008e972079b8bee6891207a92f8d746ddab87d5da9894947"
+      "bytes": 4451,
+      "sha256": "1d05d0a128ca2359c943d796495253b752d471257ba9f36ae91266aeb55990fe"
     },
     {
       "path": "tests/t03/progress.test.ts",
@@ -4345,8 +4345,8 @@
     },
     {
       "path": "tests/browser/t03.spec.ts",
-      "bytes": 5710,
-      "sha256": "37ee381011aa4092b3146c9039a4b34ffadaefb5285a8846de88505442eb406e"
+      "bytes": 5720,
+      "sha256": "aa590118a42023bf80caf5051cf8dd9d4d6791e8e984189f68fc27c5cf98650e"
     },
     {
       "path": "tests/browser/t04.spec.ts",
@@ -4375,8 +4375,8 @@
     },
     {
       "path": "tests/browser/t10.spec.ts",
-      "bytes": 9759,
-      "sha256": "84561b8b47ee4580fa0949450bcfd2675a92ef9173c0fc6575bedd881a5b8829"
+      "bytes": 9949,
+      "sha256": "92fa91088de3e8e26f9c9290149b4ccfdf914bee3c4e355de9c69c02ff9870bb"
     },
     {
       "path": "tests/browser/t11.spec.ts",
@@ -4405,8 +4405,8 @@
     },
     {
       "path": "tests/browser/t16.spec.ts",
-      "bytes": 9362,
-      "sha256": "54f5fd8cbf7d34852588adbc7e2059033c89060a5dc90687dac9aba173bb2000"
+      "bytes": 9372,
+      "sha256": "ce15d51d569c721f793a2a04ba689d99aeb7948b732d3b797567b99692525e4f"
     },
     {
       "path": "tests/browser/t17.spec.ts",
@@ -4420,8 +4420,8 @@
     },
     {
       "path": "tests/browser/t24.spec.ts",
-      "bytes": 17956,
-      "sha256": "3533b5592fd9592053991f6122a5c2c1f1226df78c4a63b3d860b6e0640d866e"
+      "bytes": 18009,
+      "sha256": "3d4edfdbffd5c8feeaa6dd452204d8f23ce631d30e0451a05bb09d627439bbc6"
     },
     {
       "path": "tests/t15/graphics.test.ts",
@@ -17091,7 +17091,7 @@
     {
       "path": "src/core/version.ts",
       "bytes": 117,
-      "sha256": "507887052a747fbb3d95746bb2659e50fd52c9306f4a06195c7bbff235f95cda"
+      "sha256": "041b8b901b9ad8b079e61b105874584ded657f0ed8bcfd02d32063712f35f87c"
     },
     {
       "path": "src/core/analysis/ai-contract.ts",
@@ -17245,18 +17245,18 @@
     },
     {
       "path": "src/features/puzzle-runner/PuzzleRunner.tsx",
-      "bytes": 24293,
-      "sha256": "fd5a25f685ccd69240b18cdcc23ad293ace4b67c2a5a730848fefba32660e586"
+      "bytes": 34057,
+      "sha256": "a8539cc9f6a9893bf425f86525c3a4d40f80b7e0d73f198203e3512984ef6568"
     },
     {
       "path": "src/features/puzzle-runner/catalog.ts",
-      "bytes": 3498,
-      "sha256": "f54dbbce38e7fe08e1313fe05397e7710be3c0d410dcba2823a821ec24c95129"
+      "bytes": 3579,
+      "sha256": "58269397fdf3c5141ae4ffda06cbf3abe4b3468ca470474a44a1f98bda6ae57a"
     },
     {
       "path": "src/features/puzzle-runner/grading.ts",
-      "bytes": 6816,
-      "sha256": "7208f64632e8bdad1057baf87a530b107bdad905b7dbf5f242c0638e28bef0ac"
+      "bytes": 6973,
+      "sha256": "3f635071878dad022084954f0fb2554a1629409b098844940e04f01bee5c26ab"
     },
     {
       "path": "src/features/puzzle-runner/progress.ts",
@@ -17295,8 +17295,8 @@
     },
     {
       "path": "src/features/learning-hub/LearningHub.tsx",
-      "bytes": 30154,
-      "sha256": "e5b32f00b02c140eb3953d3b718cba09affc0776c8619fcd7ea08f6f93a464d6"
+      "bytes": 30144,
+      "sha256": "9bfa94c791c321f0ff51e534aa248bcaddfcd86addc8977819f567b1985ac089"
     },
     {
       "path": "src/features/learning-hub/progress.ts",
@@ -17510,8 +17510,8 @@
     },
     {
       "path": "src/features/offline-data/OfflineData.tsx",
-      "bytes": 9385,
-      "sha256": "54580ed622b6c6846fea1b7de10fb6b03a91c9a9be3ec392eca76e6bfe9a33e8"
+      "bytes": 9411,
+      "sha256": "88fd86ce051690edd707b134f51f980731c5cf7780ab993888d3668e111d4874"
     },
     {
       "path": "src/features/advanced-courses/AdvancedLesson.css",
@@ -17730,8 +17730,8 @@
     },
     {
       "path": "src/components/Board.tsx",
-      "bytes": 8741,
-      "sha256": "dd5e9f2765abe58ce415a657b3ea76d1b5accff24fa56016165f44695ca4d5ab"
+      "bytes": 9321,
+      "sha256": "68bf1a0d56d7399c8139fca2885b2348253aec1e9b5156703235bd157022e185"
     },
     {
       "path": "src/components/GameTimeline.css",
@@ -17811,7 +17811,7 @@
     {
       "path": "scripts/online-continuation-browser.mjs",
       "bytes": 10084,
-      "sha256": "f01276889094c3d9b8f718ce86b6fcc9b543cee626c25b9296ec7ffd21cd0cf8"
+      "sha256": "e9314f963c0a4ad4f7ec7bc7d2442db907c7697125e250e886e1b5332907bf11"
     },
     {
       "path": "src/features/online-game/RoomContinuation.tsx",
@@ -17822,6 +17822,81 @@
       "path": "src/features/online-game/continuation.ts",
       "bytes": 3418,
       "sha256": "9be264efbfb7c313f504cb04ae351beb48d87e701bd02634fdfd8cbdbbf83c62"
+    },
+    {
+      "path": "content/practice/README.md",
+      "bytes": 4868,
+      "sha256": "2a22c82eb9901597e85263f86b873791f9243a4dc55efda37106332e21de74c6"
+    },
+    {
+      "path": "content/practice/easy.tsv",
+      "bytes": 9330,
+      "sha256": "7eedf5506ac08c67077c4579ca87d3c6a306ce46a3944bc0f917be23a08b4eb2"
+    },
+    {
+      "path": "content/practice/hard.tsv",
+      "bytes": 9675,
+      "sha256": "069a326d3c0cdec48291f0e456e9761f2dd83422440e3a46338276800f295e3f"
+    },
+    {
+      "path": "content/practice/intermediate.tsv",
+      "bytes": 9201,
+      "sha256": "0371425dabdd42071569f84430ec787dc36a3645c785fe55ee172128a2df0e07"
+    },
+    {
+      "path": "content/practice/records.json",
+      "bytes": 223476,
+      "sha256": "8c9bbcb61149ea68ed6132c180da6cd4a105a40e68fece5b7592e1fba245c728"
+    },
+    {
+      "path": "content/practice/screening.json",
+      "bytes": 4207,
+      "sha256": "f8ed4ec3fce40f59ff2940897ea92efed60ccb6cc10b3e876448d4b919c2566f"
+    },
+    {
+      "path": "scripts/check-reading.py",
+      "bytes": 4105,
+      "sha256": "d0ee5a1ac12af174e54cda1992d66a23c4c53548b1ad19d7b0d996de81ee4d48"
+    },
+    {
+      "path": "scripts/import-practice.ts",
+      "bytes": 8853,
+      "sha256": "c2620f999f00ddf8d3206b9d072af8f2d56d18fd6450eecb4a083024e8c906e2"
+    },
+    {
+      "path": "scripts/validate-practice.ts",
+      "bytes": 9906,
+      "sha256": "3ff80e774bde5feba831c847fdaf912ed6fda375bad56356aa5ee8b159dbb04b"
+    },
+    {
+      "path": "src/features/puzzle-runner/PuzzleLibrary.tsx",
+      "bytes": 11459,
+      "sha256": "c5d33456a0ed5aa64dc016a97e61c32f4733bb1211dc4e56c3d002c62d724571"
+    },
+    {
+      "path": "src/features/puzzle-runner/library.css",
+      "bytes": 12091,
+      "sha256": "f36ecefa8e81cfb87df964637cc63b577c4e2d013c5e43610086091614f50c21"
+    },
+    {
+      "path": "src/features/puzzle-runner/practice.ts",
+      "bytes": 11584,
+      "sha256": "16f339e9f46a50def6167f6f123c8a11c0c4c673ce896e5a6578de23cf1f1271"
+    },
+    {
+      "path": "src/features/puzzle-runner/practiceTypes.ts",
+      "bytes": 314,
+      "sha256": "f35ef4ec200fdb048253fb911c1f103de0c723e5cf20e49a2365776ce53a6125"
+    },
+    {
+      "path": "src/features/puzzle-runner/search.ts",
+      "bytes": 7095,
+      "sha256": "91220cad0f33cb2417a5490740322cfd5c07dde2592bffab3dc3e02a5d9f556d"
+    },
+    {
+      "path": "tests/t10/library.test.tsx",
+      "bytes": 6008,
+      "sha256": "5a85d864ee2c1d339e598f79f87b0d8a6675d26e9db1cd199df019906f58f0c4"
     }
   ]
 }
