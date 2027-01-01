@@ -5,7 +5,7 @@ import {useAiOpponent} from '../ai-game/useAiOpponent';
 import {rankedTeachingMoves} from './analyzer';
 import {FOCUS,type GuidedOptions} from './types';
 
-export type GuidedReply={at:Coord|null;source:'local'|'katago';reason:string};
+export type GuidedReply={at:Coord|null;source:'local'|'katago';reason:string;delivery?:string};
 /** Transparent training partner. Every candidate has already passed the shared rules engine. */
 export function localTeachingReply(game:GameState,options:GuidedOptions):GuidedReply {
   if(game.phase!=='playing'||game.toPlay===options.humanColor)throw Error('现在不是教学对手的回合。');
@@ -25,7 +25,9 @@ export function useGuidedOpponent(game:GameState|null,options:GuidedOptions,enab
   const latest=useRef({game,enabled});latest.current={game,enabled};
   const generation=useRef(0);
   const aiOptions:AiOptions={humanColor:options.humanColor,difficulty:options.level===1?'relaxed':options.level===2?'standard':'challenge'};
-  const remote=useAiOpponent(game,aiOptions,enabled&&options.opponent==='katago',(result,expected)=>callback.current({at:result.move.type==='pass'?null:result.move.at,source:'katago',reason:'KataGo 已按本局真实历史落子。'},expected));
+  const remote=useAiOpponent(game,aiOptions,enabled&&options.opponent==='katago',(result,expected)=>callback.current({at:result.move.type==='pass'?null:result.move.at,source:'katago',reason:'KataGo 已按本局真实历史落子。',
+    delivery:result.requestId.startsWith('book-')?'本手来自同模型预计算开局。':
+      result.requestId.startsWith('cached-')?'本手复用同一局面已验证的 KataGo 结果。':undefined},expected));
   useEffect(()=>{
     if(!game||!enabled||options.opponent!=='local'||game.phase!=='playing'||game.toPlay===options.humanColor)return;
     const ticket=++generation.current;

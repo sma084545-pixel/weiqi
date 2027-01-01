@@ -1,8 +1,8 @@
 import {EXTREME_MODEL,type AiMoveRequest,type AiMoveResponse} from '../../core/analysis/ai-contract';
 import type {GameState} from '../../core/content.generated';
 import {rulesEngine} from '../../core/rules';
-import {AnalysisClientError} from '../katago-review/client';
-import {analysisRequestBody} from '../../core/analysis/contract';
+import {AnalysisClientError,postToEngine} from '../katago-review/transport';
+import {engineScheduler} from '../katago-review/scheduler';
 
 const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const finite=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v);
@@ -27,22 +27,19 @@ const messages:Record<string,string>={
   TIMEOUT:'AI 本次思考超时，原棋局已保留。可以重试或暂停后导出。',ENGINE_FAILED:'AI 暂时未能落子。请重试；不会自动改用随机着法。',
   GAME_NOT_PLAYING:'本局已进入确认或结束阶段，AI 已停止落子。',NOT_AI_TURN:'轮次已改变，AI 着法没有应用。',RESULT_MISMATCH:'AI 结果已经过期，未改动棋局。',
 };
-export async function requestAiMove(origin:string,request:AiMoveRequest,game:GameState,signal:AbortSignal,fetcher:typeof fetch=fetch):Promise<AiMoveResponse>{
-  const controller=new AbortController();let timedOut=false;
-  const cancel=()=>controller.abort();signal.addEventListener('abort',cancel,{once:true});if(signal.aborted)controller.abort();
-  const timer=setTimeout(()=>{timedOut=true;controller.abort();},100_000);
-  try{
-    const response=await fetcher(`${origin}/api/ai-move`,{method:'POST',headers:{'Content-Type':'application/json'},body:analysisRequestBody(request),signal:controller.signal,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
-    if(response.status===404)throw new AnalysisClientError('ENGINE_FAILED','AI 服务正在更新，尚未提供对弈接口。可先使用双人对弈，或稍后重试。');
-    const text=await response.text();if(text.length>1_000_000)throw new AnalysisClientError('INVALID_RESPONSE','AI 响应过大，已停止读取。');
-    let value:unknown;try{value=JSON.parse(text);}catch{throw new AnalysisClientError('NETWORK','AI 服务暂时没有响应，可能正在从休眠中启动。请稍后手动重试。');}
-    if(!response.ok){const code=object(value)&&object(value.error)&&typeof value.error.code==='string'?value.error.code:'ENGINE_FAILED';throw new AnalysisClientError(code as never,messages[code]??'AI 请求未能完成，原棋局保留。');}
-    if(signal.aborted)throw new DOMException('Aborted','AbortError');
-    return validateAiMoveResponse(value,request,game);
-  }catch(error){
-    if(timedOut)throw new AnalysisClientError('TIMEOUT',messages.TIMEOUT);
-    if(signal.aborted)throw new DOMException('Aborted','AbortError');
-    if(error instanceof AnalysisClientError)throw error;
-    throw new AnalysisClientError('NETWORK','暂时无法连接 AI。棋局已保存在本机，可以稍后重试；新着法需要连接引擎。');
-  }finally{clearTimeout(timer);signal.removeEventListener('abort',cancel);}
+export async function requestAiMove(origin:string,request:AiMoveRequest,game:GameState,signal:AbortSignal,fetcher:typeof fetch=fetch,timeoutMs?:number):Promise<AiMoveResponse>{
+  const value=await postToEngine(origin,request,signal,fetcher,messages,timeoutMs);
+  if(signal.aborted)throw new DOMException('Aborted','AbortError');
+  return validateAiMoveResponse(value,request,game);
+}
+
+const schedule=engineScheduler<AiMoveResponse>();
+export async function scheduledAiMove(origin:string,request:AiMoveRequest,game:GameState,signal:AbortSignal,status:(message:string)=>void,fetcher:typeof fetch=fetch){
+  const reply=await schedule({
+    origin,request,signal,status,fetcher,model:request.difficulty==='extreme'?EXTREME_MODEL.name:undefined,
+    execute:(owner,timeoutMs)=>requestAiMove(origin,request,game,owner,fetcher,timeoutMs),
+  });
+  if(signal.aborted)throw new DOMException('Aborted','AbortError');
+  // A shared or cached move still has to be legal on this caller's live board.
+  return validateAiMoveResponse(reply,request,game);
 }

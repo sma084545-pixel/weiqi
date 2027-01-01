@@ -2,14 +2,14 @@ import type {Color,GameState} from '../../core/content.generated';
 import {rulesEngine} from '../../core/rules';
 import {makeReviewRequest,type ReviewAnalysisResponse} from '../../core/analysis/contract';
 import {observeMove,boardGroups} from '../guided-play/analyzer';
-import {requestReviewAnalysis} from '../katago-review/client';
+import {scheduledReview} from '../katago-review/client';
 import {snapshotAt} from './model';
 
 export interface ReviewMoment {index:number;beforeIndex:number;actor:Color;kind:'positive'|'risk'|'question';title:string;text:string;refutation?:{at:{row:number;col:number};captured:number};}
 export interface TacticalReport {source:'local-rules';checkedPlacements:number;moments:ReviewMoment[];positives:number;risks:number;summary:string;next:string;}
 export interface EngineSample {index:number;result:ReviewAnalysisResponse}
-export interface ReviewAnalyzer {analyze(game:GameState,index:number,signal:AbortSignal):Promise<ReviewAnalysisResponse>}
-export const kataGoReviewAnalyzer=(origin:string):ReviewAnalyzer=>({analyze(game,index,signal){const frame=index===game.moves.length?game:game.undoStack[index];return requestReviewAnalysis(origin,makeReviewRequest(game,index,`whole-review-${crypto.randomUUID()}`),frame.toPlay,signal);}});
+export interface ReviewAnalyzer {analyze(game:GameState,index:number,signal:AbortSignal,status?:(message:string)=>void):Promise<ReviewAnalysisResponse>}
+export const kataGoReviewAnalyzer=(origin:string):ReviewAnalyzer=>({analyze(game,index,signal,status=()=>{}){const frame=index===game.moves.length?game:game.undoStack[index];return scheduledReview(origin,makeReviewRequest(game,index,`whole-review-${crypto.randomUUID()}`),frame.toPlay,signal,status);}});
 export async function inspectTactics(game:GameState,humanColor:Color,signal:AbortSignal):Promise<TacticalReport> {
   const moments:ReviewMoment[]=[];let checkedPlacements=0,positives=0,risks=0;
   for(let i=0;i<game.moves.length;i++){

@@ -4,3 +4,7 @@
 .ai-game-page .full-game-controls{min-inline-size:0}.ai-game-page .full-game-controls select,.ai-game-page .full-game-controls input{min-inline-size:0;max-inline-size:100%}.ai-game-page .ai-import input{inline-size:100%}
 @media(max-width:840px){.ai-game-page .full-game-layout{grid-template-columns:minmax(0,1fr)}}
 .ai-game-page .full-board-panel>.shared-board .board-grid{width:clamp(var(--board-min),calc(100cqi - 54px),var(--board-ideal));height:clamp(var(--board-min),calc(100cqi - 54px),var(--board-ideal))}.ai-game-page .full-board-panel>.shared-board .column-labels{width:clamp(var(--board-min),calc(100cqi - 54px),var(--board-ideal))}.ai-game-page .full-board-panel>.shared-board .row-labels{height:clamp(var(--board-min),calc(100cqi - 54px),var(--board-ideal))}
+.ai-game-page .opening-setting{border-inline-start:3px solid currentColor;padding:0 .8rem;margin:.7rem 0 1rem}
+.ai-game-page .opening-setting label{display:flex;align-items:center;gap:.5rem;font-weight:700;min-height:40px;cursor:pointer}
+.ai-game-page .opening-setting input[type="checkbox"]{width:1.2rem;height:1.2rem;min-height:0;accent-color:#174b32}
+.ai-game-page .opening-setting p{margin:0;font-size:.93rem;line-height:1.6}

@@ -1,10 +1,9 @@
+import {EXTREME_MODEL} from '../../core/analysis/ai-contract';
 import type {Color,Size} from '../../core/content.generated';
 import type {AnalysisErrorCode,AnalysisMove,ReviewAnalysisRequest,ReviewAnalysisResponse} from '../../core/analysis/contract';
-import {analysisRequestBody} from '../../core/analysis/contract';
-
-export class AnalysisClientError extends Error {
-  constructor(public readonly code:AnalysisErrorCode|'NETWORK'|'INVALID_RESPONSE',message:string){super(message);this.name='AnalysisClientError';}
-}
+import {AnalysisClientError,postToEngine} from './transport';
+import {engineScheduler} from './scheduler';
+export {AnalysisClientError} from './transport';
 const errorMessages:Partial<Record<AnalysisErrorCode,string>>={
   NOT_READY:'引擎仍在启动或重新加载，请稍后手动重试。',BUSY:'分析服务正在忙，请稍后重试。',RATE_LIMITED:'请求较频繁，请稍等再试。',
   TIMEOUT:'这次分析超时了。棋局仍然保留，可稍后重试。',ENGINE_FAILED:'分析引擎暂时不可用，基本对弈和复盘仍可使用。',
@@ -38,28 +37,25 @@ export function validateAnalysisResponse(value:unknown,positionId:string,size:Si
   return value as unknown as ReviewAnalysisResponse;
 }
 
-export async function requestReviewAnalysis(origin:string,request:ReviewAnalysisRequest,toPlay:Color,signal:AbortSignal,fetcher:typeof fetch=fetch):Promise<ReviewAnalysisResponse> {
-  const controller=new AbortController();
-  let timedOut=false;
-  const cancel=()=>controller.abort();
-  signal.addEventListener('abort',cancel,{once:true});
-  if(signal.aborted)controller.abort();
-  const timeout=setTimeout(()=>{timedOut=true;controller.abort();},100_000);
-  try{
-    const response=await fetcher(`${origin}/api/analyze`,{method:'POST',headers:{'Content-Type':'application/json'},body:analysisRequestBody(request),signal:controller.signal,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
-    const text=await response.text();
-    if(text.length>1_000_000)throw new AnalysisClientError('INVALID_RESPONSE','分析响应过大，已停止读取。');
-    let value:unknown;try{value=JSON.parse(text);}catch{throw new AnalysisClientError(response.ok?'INVALID_RESPONSE':'NETWORK',response.ok?'分析响应无法读取。':'服务暂时没有响应，可能正在从休眠中启动。请稍后手动重试。');}
-    if(!response.ok){
-      const code=object(value)&&object(value.error)&&typeof value.error.code==='string'?value.error.code as AnalysisErrorCode:'ENGINE_FAILED';
-      throw new AnalysisClientError(code,errorMessages[code]??'本次分析未能完成。请检查网络后重试；棋局不会受到影响。');
-    }
-    if(signal.aborted)throw new DOMException('Aborted','AbortError');
-    return validateAnalysisResponse(value,request.positionId,request.game.setup.size,toPlay);
-  }catch(error){
-    if(timedOut)throw new AnalysisClientError('TIMEOUT','等待分析超时。服务可能正在冷启动，请稍后手动重试。');
-    if(signal.aborted)throw new DOMException('Aborted','AbortError');
-    if(error instanceof AnalysisClientError)throw error;
-    throw new AnalysisClientError('NETWORK','暂时无法连接分析服务。可稍后重试，基本对弈和复盘仍可使用。');
-  }finally{clearTimeout(timeout);signal.removeEventListener('abort',cancel);}
+export async function requestReviewAnalysis(origin:string,request:ReviewAnalysisRequest,toPlay:Color,signal:AbortSignal,fetcher:typeof fetch=fetch,timeoutMs?:number):Promise<ReviewAnalysisResponse> {
+  const value=await postToEngine(origin,request,signal,fetcher,errorMessages,timeoutMs);
+  if(signal.aborted)throw new DOMException('Aborted','AbortError');
+  return validateAnalysisResponse(value,request.positionId,request.game.setup.size,toPlay);
+}
+
+const schedule=engineScheduler<ReviewAnalysisResponse>();
+export async function scheduledReview(origin:string,request:ReviewAnalysisRequest,toPlay:Color,signal:AbortSignal,
+  status:(message:string)=>void,expectedModel?:string,refresh=false,fetcher:typeof fetch=fetch){
+  const result=await schedule({
+    origin,request,signal,status,fetcher,model:expectedModel,refresh,
+    async execute(owner,timeoutMs){
+      const response=await requestReviewAnalysis(origin,request,toPlay,owner,fetcher,timeoutMs);
+      if(expectedModel&&(response.engine.model!==expectedModel||
+        (expectedModel===EXTREME_MODEL.name&&response.engine.version!==EXTREME_MODEL.engineVersion)))
+        throw new AnalysisClientError('INVALID_RESPONSE','复盘模型与本局设置不符，结果已丢弃，不会自动降级。');
+      return response;
+    },
+  });
+  if(signal.aborted)throw new DOMException('Aborted','AbortError');
+  return validateAnalysisResponse(result,request.positionId,request.game.setup.size,toPlay);
 }

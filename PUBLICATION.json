@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "GITHUB-PAGES-PUBLICATION",
-  "revision": 52,
+  "revision": 53,
   "rulesetId": "GO-CLUB-AREA-1",
-  "resultVersion": "0.31.0-pages.1",
-  "programVersion": "0.31.0",
+  "resultVersion": "0.31.1-pages.1",
+  "programVersion": "0.31.1",
   "siteUrl": "https://sma084545-pixel.github.io/weiqi/",
   "sourceDirectory": "project/",
   "formalPuzzles": 30,
@@ -53,14 +53,14 @@
       "sha256": "26ae2d10fc5b45982ae4f4f593aaa93b781d4ff63a8bfe2166bc392d01cc9b50"
     },
     {
-      "path": "assets/index-CJmMGFzr.js",
-      "bytes": 1806273,
-      "sha256": "4ca8bcbe7c5e8c7a324808e5b7b049706933db5c48a6175d6e1cb54868159a31"
+      "path": "assets/index-BSFInlOJ.js",
+      "bytes": 1832672,
+      "sha256": "a56f4321dd3ac52eb8334728659e42b8923e3d6923affd57a8dd5cdca760f445"
     },
     {
-      "path": "assets/index-COSOlPkk.css",
-      "bytes": 196053,
-      "sha256": "b0b02084d6861e7cf93baa813b0b9d30a5d484511ede6c7e19498e2fd816ed2c"
+      "path": "assets/index-BZkQFPoe.css",
+      "bytes": 196464,
+      "sha256": "db721818f6425518997bb954e364553baf2bba6fa0ca3aa4f2dbb64ba020bfad"
     },
     {
       "path": "content/formal-content-v1.json",
@@ -75,7 +75,7 @@
     {
       "path": "index.html",
       "bytes": 640,
-      "sha256": "111a110bf03915ae21bccfd2ac4f1ed71b00e2e78fab1a7e595fffde209a49af"
+      "sha256": "48d987bd6f6aec6e788b3574cdacfd6a4ba0aa5968de2d6280b25f4199899372"
     },
     {
       "path": "materials/t13/territory-counting-card.md",
@@ -90,7 +90,7 @@
     {
       "path": "offline-assets.json",
       "bytes": 411,
-      "sha256": "33259bd3dca005dd5f61c00a152bbd2520522f2fbd562da538ce276b40402a89"
+      "sha256": "5dcce81b9c138dbafee1708078d993d5620ff692ea0d987074c8266d478cb8b9"
     },
     {
       "path": "offline.html",
@@ -100,15 +100,15 @@
     {
       "path": "sw.js",
       "bytes": 3794,
-      "sha256": "3fe1ffb0aed93588eb2fa24c3f6cf257533601f9e86a8a3d58a52bc9baf65495"
+      "sha256": "c0b6c5b9367208b4ef30e436d6afce4024ebaadb26ce735eb963b4d2efc4af19"
     },
     {
       "path": "version.json",
       "bytes": 569,
-      "sha256": "10c5a1af598f72b17f8e7ee9cde94f598111b77a62bf40e2c9e48a4caabe6656"
+      "sha256": "e138a62073df1ee63da3b50ca1f688cc61f2023e0c36f872f7913d854a578f6e"
     }
   ],
-  "sourceManifestSha256": "30449b3e1f785aeaf16712b2a7e94f3e6272359242e37a69256fe3e223b9626f",
+  "sourceManifestSha256": "4fc5aa0b38135586b975227e01588a419cf4db8ff48f1604f7211204ad475e85",
   "interactiveReview": true,
   "reviewVariationTree": true,
   "reviewSetupMode": true,
@@ -143,5 +143,9 @@
   "gameStudyStops": 89,
   "clubActivities": 12,
   "reviewNotebook": true,
-  "releaseUrl": "https://github.com/sma084545-pixel/weiqi/releases/tag/v0.31.0-pages.1"
+  "releaseUrl": "https://github.com/sma084545-pixel/weiqi/releases/tag/v0.31.1-pages.1",
+  "rapidOpenings": 641,
+  "aiClientRetries": 2,
+  "webkitEngineOrigin": true,
+  "aiBackendVersion": "0.31.1"
 }

@@ -9,7 +9,7 @@ export function GuidedPlaySetup({options,colorChoice,onColor,onOptions,onStart,n
       <label htmlFor="guided-level">教学强度<select id="guided-level" value={options.level} onChange={e=>onOptions({...options,level:Number(e.target.value) as 1|2|3})}>{([1,2,3] as const).map(level=><option key={level} value={level}>Level {level} · {LEVELS[level].label}{level===2?'（推荐）':''}</option>)}</select></label><p className="guided-field-help">{LEVELS[options.level].description}</p>
       <label htmlFor="guided-goal">本局学习目标<select id="guided-goal" value={options.goal} onChange={e=>onOptions({...options,goal:e.target.value as GuidedOptions['goal']})}>{Object.entries(GOALS).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
       <label htmlFor="guided-opponent">练习对手<select id="guided-opponent" value={options.opponent} onChange={e=>onOptions({...options,opponent:e.target.value as GuidedOptions['opponent']})}><option value="local">本地教学机器人 · 可离线</option><option value="katago" disabled={!networkAvailable}>真实 KataGo · 需连接引擎{networkAvailable?'':'（此构建未配置）'}</option></select></label>
-      <p className="guided-field-help">{options.opponent==='katago'?'只发送本局起点、着法与贴目以获得对手落子；提示与教学记录仍在本机计算。思考、冷启动或排队可能较慢，失败后可手动重试。':'本地机器人按提子、救一气棋和连接等规则落子，不使用远程 AI。Level 1 会选择较简单的候选。'}</p>
+      <p className="guided-field-help">{options.opponent==='katago'?'只发送本局起点、着法与贴目以获得对手落子；提示与教学记录仍在本机计算。服务启动或限流时最多自动重试两次。你可以暂停等待，失败后也能手动重试。':'本地机器人按提子、救一气棋和连接等规则落子，不使用远程 AI。Level 1 会选择较简单的候选。'}</p>
       <p>默认贴目0，可和棋；这是本项目的教学选择。连续两次停手后，仍需人工核对终局。</p>
       <button type="submit" className="primary-action">开始辅助对局</button>
     </form>

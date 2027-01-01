@@ -25,7 +25,9 @@ export function useWholeGameReview(record:ReviewRecord,port:StoragePort,origin:s
         for(const index of plan){
           if(values.some(s=>s.index===index))continue;
           if(!live())return;setPhase('engine');setMessage(`正在用真实 KataGo 抽样比较关键局面（最多 ${plan.length} 个）；可随时取消。`);
-          const result=await analyzer.analyze(game,index,controller.signal);if(!live())return;
+          const result=await analyzer.analyze(game,index,controller.signal,status=>{
+            if(live())setMessage(`第 ${index} 手 · ${status}`);
+          });if(!live())return;
           const frame=index===game.moves.length?game:game.undoStack[index];validateAnalysisResponse(result,result.positionId,game.size,frame.toPlay);
           values=[...values,{index,result}];setSamples(values);
           try{port.setItem(key,JSON.stringify({schemaVersion:1,id:`${record.id}-ANALYSIS-${record.humanColor}`,revision:1,rulesetId:'GO-CLUB-AREA-1',sourceId:record.id,samples:values}));}catch{writeFailed=true;setMessage('分析结果仍在本页，但本机保存失败；可先导出复盘报告。');}

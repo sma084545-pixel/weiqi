@@ -2,11 +2,12 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import type {GameState} from '../../core/content.generated';
 import {makeAiMoveRequest,type AiMoveResponse} from '../../core/analysis/ai-contract';
 import {aiServiceOrigin} from './config';
-import {requestAiMove} from './client';
+import {openingMove} from '../../core/analysis/opening-book';
+import {scheduledAiMove} from './client';
 import type {AiOptions} from './model';
 
 interface OpponentState {identity:object;phase:'idle'|'loading'|'error';message:string;last?:AiMoveResponse}
-/** Identity follows effective history, not just board layout. One request; explicit retry on failure. */
+/** Identity follows effective history, not just board layout. One cancellable turn, including bounded waiting for a recovering service. */
 export function useAiOpponent(game:GameState|null,options:AiOptions,enabled:boolean,onMove:(move:AiMoveResponse,expected:GameState)=>void){
   const origin=aiServiceOrigin(options.difficulty),identity=useMemo(()=>({}),[game,options.humanColor,options.difficulty,origin]);
   const [attempt,setAttempt]=useState(0),[state,setState]=useState<OpponentState>({identity,phase:'idle',message:''});
@@ -26,7 +27,11 @@ export function useAiOpponent(game:GameState|null,options:AiOptions,enabled:bool
       wake=setTimeout(()=>{if(live())setState({identity,phase:'loading',message:'仍在等待，服务可能正在从休眠中启动。可以取消后稍后重试。'});},15_000);
       try{
         const request=makeAiMoveRequest(game,options.humanColor,options.difficulty,`ai-${crypto.randomUUID()}`);
-        const response=await requestAiMove(origin,request,game,controller.signal);
+        const stored=openingMove(origin,request,game);
+        const response=stored??await scheduledAiMove(origin,request,game,controller.signal,message=>{
+          clearTimeout(wake);
+          if(live())setState({identity,phase:'loading',message});
+        });
         if(!live())return;
         setState({identity,phase:'idle',message:'',last:response});callback.current(response,game);
       }catch(error){if(live())setState({identity,phase:'error',message:error instanceof Error?error.message:'AI 暂时未能落子，棋局保留。'});}

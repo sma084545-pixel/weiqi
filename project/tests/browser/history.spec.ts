@@ -53,7 +53,14 @@ test('Capture Go browses the whole round during play and beyond the last-five re
 });
 
 test('experiment setup remains a fresh root, game undo/redo and branching refresh the slider',async({page})=>{
-  await page.goto('/#/board/experiment');await cell(page,4,4).click();await page.getByText(/确认把当前盘面作为新起点/).click();await page.getByRole('button',{name:'从当前局面开始按规则试下'}).click();
+  await page.goto('/#/board/experiment');await cell(page,4,4).click();
+  // WebKit can scroll the fieldset instead of its label when the box starts offscreen.
+  const check=page.getByRole('checkbox',{name:/确认把当前盘面作为新起点/});
+  await check.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+  await expect(check).toBeInViewport();
+  await page.getByText(/确认把当前盘面作为新起点/).click();
+  await expect(check).toBeChecked();
+  await page.getByRole('button',{name:'从当前局面开始按规则试下'}).click();
   await moves(page,[[0,0],[8,8]]);await seek(page,0);await expect(cell(page,4,4)).toHaveAttribute('data-stone','B');await expect(cell(page,0,0)).toHaveAttribute('data-stone','empty');
   await expect(page.getByRole('button',{name:'撤回对局'})).toBeDisabled();await expect(page.getByRole('button',{name:'把当前盘面带回摆棋示意'})).toBeDisabled();
   await current(page);await page.getByRole('button',{name:'撤回对局'}).click();await expect(slider(page)).toHaveValue('1');await expect(cell(page,8,8)).toHaveAttribute('data-stone','empty');

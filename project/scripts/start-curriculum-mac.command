@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")"
 export HOST=127.0.0.1 PUBLIC_ORIGIN=http://127.0.0.1:4280
 url="$PUBLIC_ORIGIN/#/route"
-if curl -fsS --max-time 1 "$PUBLIC_ORIGIN/version.json" 2>/dev/null | grep -q '"programVersion": "0.31.0"'; then
+if curl -fsS --max-time 1 "$PUBLIC_ORIGIN/version.json" 2>/dev/null | grep -q '"programVersion": "0.31.1"'; then
   echo "围棋社已在运行 $url"
   if [[ "${NO_OPEN:-0}" != 1 ]]; then open "$url"; fi
   exit 0
@@ -36,7 +36,7 @@ for name port in standard 4281 extreme 4282; do
 done
 for try in {1..60}; do
   if curl -fsS --max-time 1 "$PUBLIC_ORIGIN/version.json" >/dev/null 2>&1; then
-    echo "围棋社 0.31.0 已启动 $url"
+    echo "围棋社 0.31.1 已启动 $url"
     echo "本机使用。请保留这个窗口，结束时按 Control + C。"
     if [[ "${NO_OPEN:-0}" != 1 ]]; then open "$url"; fi
     wait "$site_pid"

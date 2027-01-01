@@ -1,7 +1,7 @@
-const APP_VERSION='0.31.0';
+const APP_VERSION='0.31.1';
 const CACHE_PREFIX='go-club-offline-';
 // Package variants may share the same version while carrying different assets.
-const CACHE_NAME=CACHE_PREFIX+APP_VERSION+'-6ef9287fcd9c63ef';
+const CACHE_NAME=CACHE_PREFIX+APP_VERSION+'-e281165119dbd8b7';
 const STATUS_URL=new URL('./__offline_status__',self.registration.scope).href;
 const INDEX_URL=new URL('./index.html',self.registration.scope).href;
 const OFFLINE_URL=new URL('./offline.html',self.registration.scope).href;

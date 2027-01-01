@@ -1,4 +1,11 @@
-# 围棋社 0.31.0 · 三十课使用指南
+# 围棋社 0.31.1 · 三十课使用指南
+
+## 选择对弈方式
+
+- 在线版和轻量版的标准、挑战、极致三档可启用「快速开局」。空盘前 3 手内，棋盘、贴目、完整着手顺序与预先算好的局面相符时，直接采用同档 KataGo 的答案。遇到让子、停手、未覆盖局面或关闭开关，按原设置搜索。轻松档保留候选变化，Mac 整合版使用本机模型。
+- 反复试下同一局面时，浏览器在 3 分钟内可复用已校验结果。服务器可合并同时到达的同一局面，短期保存 90 秒。不会把不同模型、着手历史、对弈与复盘混用。极致对弈优先响应速度，约 8 秒的计算预算可能减少搜索次数。想深入比较时请使用保留 30 秒预算的极致复盘。
+- 遇到服务启动、排队或限流，按界面显示的倒计时等待即可，最多自动重试两次。若要回看或改下，先点「暂停 AI 思考」。切换局面后旧请求不会替你落子。不会自动换档。
+- 使用轻量包请先安装 Node.js，在 go-club 目录执行 `node dist-server/server.mjs` 并访问 http://127.0.0.1:4190/ 。Safari 或 WebKit 使用 `node start-webkit.mjs` 和 http://127.0.0.1:4191/ 。两者均可连接两套云端模型。不同端口分别保存记录，换地址前先从「教师视图 → 离线与本机数据」导出完整备份，导入时会替换目标记录。
 
 ## 打开课程
 
@@ -58,4 +65,4 @@ pnpm exec playwright test --workers=3
 
 执行 pnpm build:pages 会生成使用原站服务配置的静态文件，本身不会发布。Mac 构建使用 VITE_KATAGO_API_ORIGIN=http://127.0.0.1:4281 和 VITE_KATAGO_EXTREME_API_ORIGIN=http://127.0.0.1:4282，另执行 pnpm build:analysis。部署前核对各自 dist/version.json。不要把含本机服务地址的版本直接上传为公网版。启动器模板在 scripts/start-curriculum-mac.command。
 
-[在线学习路线](https://sma084545-pixel.github.io/weiqi/#/route) · [0.31.0 下载页](https://github.com/sma084545-pixel/weiqi/releases/tag/v0.31.0-pages.1)。未进行实际课堂试教、专业棋手逐题审稿或实体手机验证。
+[在线学习路线](https://sma084545-pixel.github.io/weiqi/#/route) · [0.31.1 下载页](https://github.com/sma084545-pixel/weiqi/releases/tag/v0.31.1-pages.1)。未进行实际课堂试教、专业棋手逐题审稿或实体手机验证。

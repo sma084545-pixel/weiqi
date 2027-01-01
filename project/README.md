@@ -1,15 +1,23 @@
 ---
 schemaVersion: 1
 id: DOC-README
-revision: 39
+revision: 40
 rulesetId: GO-CLUB-AREA-1
 ---
 
-# 围棋社工具包 · 0.31.0
+# 围棋社工具包 · 0.31.1
 
 先读[三十课使用指南](handoff/CURRICULUM_031.md)和[课程验收记录](handoff/CURRICULUM_QA_031.md)。从「学习路线」进入连接与切断、官子与形势判断、棋局精讲、社团活动、错题本和复盘训练本。
 
-[打开 0.31.0 学习路线](https://sma084545-pixel.github.io/weiqi/#/route) · [下载程序、源码和校验清单](https://github.com/sma084545-pixel/weiqi/releases/tag/v0.31.0-pages.1)。本版本从 0.30.0 升级。
+[打开 0.31.1 学习路线](https://sma084545-pixel.github.io/weiqi/#/route) · [下载程序、源码和校验清单](https://github.com/sma084545-pixel/weiqi/releases/tag/v0.31.1-pages.1)。本版本从 0.31.0 升级。
+
+## 0.31.1 对弈与复盘
+
+- 快速开局会在相同难度、棋盘、贴目和着手顺序下采用对应模型预先算好的着法。命中时界面显示来源，关闭后可实测实时搜索。
+- 云端按实际搜索工作量分配额度，同时收到的相同局面合并计算。对弈时极致模型每手搜索预算约 8 秒，深度复盘仍可使用 30 秒。启动、网络和排队时间另计。
+- 服务忙时显示重试倒计时，最多自动重试两次。暂停、悔棋和切到历史局面都可以停止等待。AI 不会自动换成弱模型。
+- 轻量版 Chrome 等浏览器执行 `node dist-server/server.mjs`。WebKit 使用 `node start-webkit.mjs`。两者分别使用 4190 和 4191 端口。更换入口前请导出完整备份，在新地址核对后恢复。
+
 
 [互动挑战题](https://sma084545-pixel.github.io/weiqi/#/challenges)包含 653 道题，分为五档难度。可搜索「入门 角部做活」或「征子」，也可按标签、题集和进度选题。见[来源、许可和验证方法](content/practice/README.md)。
 

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "GO-CLUB-PUBLIC-VERSION",
-  "revision": 31001,
+  "revision": 31002,
   "rulesetId": "GO-CLUB-AREA-1",
-  "programVersion": "0.31.0",
-  "resultVersion": "0.31.0-pages.1",
+  "programVersion": "0.31.1",
+  "resultVersion": "0.31.1-pages.1",
   "onlineServerConfigured": true,
   "onlineServerOrigin": "https://weiqi-rooms.onrender.com",
   "onlineSiteOrigin": "https://sma084545-pixel.github.io",

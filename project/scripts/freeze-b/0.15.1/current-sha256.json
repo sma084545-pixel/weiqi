@@ -1,0 +1,23 @@
+{
+  "README.md": "50aa7413ad0813cbfda725757994bea3d7e3537e3f225ed438320cfc8d447b49",
+  "SOURCES.md": "165cb8c029f80e58e1bcef409eab7f2259989bac2f435aaac3347ba4a25caaf2",
+  "dist-engine/go-club-rules.mjs": "85e801cc58b4ca7c3dc6b97f059229de19618fde50eb8718666d58cbb7044228",
+  "dist-engine/go-club-rules.mjs.map": "ebf4ff970fb4aa823c9653ef87a6cf7390ce5e21ccec69fdcdd37bd6207d0701",
+  "dist-engine/package.json": "37752235708658ddbefd0e1858ad7021521a64857c70f80f43fd97dd413d796e",
+  "dist-engine/types/constants.d.ts": "bca6c5a6deb1140d9bc76c45545f6a94d5b3007e0806c99b38c6947cec648bd3",
+  "dist-engine/types/persistence.d.ts": "9dbac46ffea672ca3b94b8c4073bdc89a2d3d2f2bce060423581cc8ad384c31d",
+  "dist-engine/types/rules/contract.d.ts": "68828d3a7cb9b3f5a729692718e344504c78065615087b7ecfe53fd8ac4c6d69",
+  "dist-engine/types/rules/engine.d.ts": "80df54fc4a8af869748c481b582ba83f9d3d29fe5389908e66ba3821dc65fee6",
+  "docs/CURRICULUM.md": "db7887a7d19247db084e909e6fb46a7732a852e19a112cb0ee51bf1a1f8bf5ae",
+  "docs/INTERFACES.md": "1731f71e042e2eeb5578ca327f25268bd849f576333ad2b1f1a56f0ad3db2e30",
+  "docs/PROJECT_CONTRACT.md": "3694bc336af79c5a281d53800952e0cc24bb4d1be2e5187ec73004e06d4683d8",
+  "docs/TERMINOLOGY.md": "749d5bf348c16a84d73784f81698083776532300eb4b3ad36654609d98252ea8",
+  "docs/requirements-matrix.md": "c3d030ee9765ee10359947609914018329b0939dfd1b8ebbab5d1b9a64677328",
+  "package.json": "61a4b120a2febcfffc619f7d233d5781fce161f11ad9ffabf47a99b4c3dc5c6f",
+  "pnpm-lock.yaml": "84a5b92eaabb8b26b2ed578cfc75b0065a001092a9c6878b42a1b844adee9b5a",
+  "src/core/constants.ts": "a05af8496eb3266d34cef5f8dedd7c6f9b6d83bd51a75bb50cbdda1b8d303028",
+  "src/core/persistence.ts": "2ae9827673965f632cedb31f7a1cd5915de5d8515f7d83ae55371bcf6ba61320",
+  "src/core/rules/contract.ts": "5276a01f174ef9df4cac0cf1f79c7c8456d4b0bacab59eeaece3ef0f634e723c",
+  "src/core/rules/engine.ts": "f4a6cb0a7d24cb26b521f07de62b60abc4ebdbd7344ca57edbc8defc97deea58",
+  "src/core/validation.ts": "b43a546b845c7cab192aa84d74cc192c2122e11afbf3ddb6143347a912831224"
+}

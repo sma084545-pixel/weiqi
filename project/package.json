@@ -36,7 +36,7 @@
     "test:t14-browser": "playwright test tests/browser/t14.spec.ts --workers=1",
     "test:t15": "vitest run tests/t15",
     "test:t15-browser": "playwright test tests/browser/t15.spec.ts --workers=1",
-    "verify:freeze": "node scripts/verify-content-freeze.mjs",
+    "verify:freeze": "node scripts/verify-current-freeze.mjs",
     "test:t16": "vitest run tests/t16",
     "test:t16-browser": "playwright test tests/browser/t16.spec.ts --workers=1",
     "test:t16-refresh": "node scripts/verify-t16-refresh.mjs",

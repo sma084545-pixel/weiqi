@@ -3,7 +3,7 @@ import type {GameState} from '../../core/content.generated';
 import {makeReviewRequest,makeVariationReviewRequest,type ReviewAnalysisResponse} from '../../core/analysis/contract';
 import type {BoardMarker} from '../../core/rules';
 import {analysisOrigin} from './config';
-import {AnalysisClientError,requestReviewAnalysis} from './client';
+import {AnalysisClientError,scheduledReview} from './client';
 
 interface ViewState {identity:object;phase:'idle'|'loading'|'starting'|'error'|'done';result?:ReviewAnalysisResponse;message?:string;}
 export function useKataGoReview(game:GameState|null,index:number,enabled:boolean,origin=analysisOrigin(),expectedModel?:string,variationId?:string){
@@ -26,10 +26,14 @@ export function useKataGoReview(game:GameState|null,index:number,enabled:boolean
     try{
       const frame=index===game.moves.length?game:game.undoStack[index];
       const request=variationId?makeVariationReviewRequest(game,index,positionId):makeReviewRequest(game,index,positionId);
-      const result=await requestReviewAnalysis(origin,request,frame.toPlay,controller.signal);
-      if(expectedModel&&result.engine.model!==expectedModel)throw new AnalysisClientError('INVALID_RESPONSE','复盘模型与本局设置不符，结果已丢弃；不会自动降级。');
+      const result=await scheduledReview(origin,request,frame.toPlay,controller.signal,message=>{
+        clearTimeout(wakeHint);
+        if(latest.current===identity&&sequence.current===ticket&&!controller.signal.aborted)
+          setState({identity,phase:'loading',message});
+      },expectedModel,Boolean(current.result));
       if(latest.current!==identity||sequence.current!==ticket||controller.signal.aborted)return;
-      setState({identity,phase:'done',result});
+      setState({identity,phase:'done',result,message:result.requestId.startsWith('cached-')
+        ?'已复用近期同一局面的 KataGo 结果。选择重新分析可再次请求引擎。':undefined});
     }catch(error){
       if(latest.current!==identity||sequence.current!==ticket||controller.signal.aborted)return;
       const issue=error instanceof AnalysisClientError?error:new AnalysisClientError('NETWORK','分析未能完成，请稍后重试。');

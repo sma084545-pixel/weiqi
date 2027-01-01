@@ -47,6 +47,7 @@ export function useGuidedPlay(initialSession?:GuidedSession,storagePort?:Storage
       const text=observation?.atariTargets?`对手这一步让你的 ${observation.atariTargets} 块棋只剩一口气。你能找出那口气吗？`:observation?.captured?`对手刚提走 ${observation.captured} 颗棋。回看它们最后一口气是怎样被占掉的。`:observation?.connections?'对手把自己的棋直接连在一起了。你自己的棋有没有需要照顾的地方？':reply.at===null?reply.reason:'';
       setAiExplanation(options.level===3&&!observation?.atariTargets?'':meaningful||reply.at===null?text:'');
       setFeedback(null);setHint(null);setBeforeView(null);setPending(null);apply(result);
+      if(reply.delivery)setNotice(reply.delivery);
     }else{setPaused(true);apply(result);}
   });
   useEffect(()=>{gate.current=false;},[game]);
