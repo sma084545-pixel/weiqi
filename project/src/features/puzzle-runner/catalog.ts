@@ -12,7 +12,7 @@ export const SUPPORTED_ANSWER_TYPES=new Set(['number','point-set','move-tree','r
 
 export type CatalogStatus='available'|'development'|'unverified'|'unsupported'|'malformed';
 export type PedagogyItem={title:string;success:string;explanation:string;commonErrors:string;peerDiscussion:string};
-export type CatalogItem={practice?:{level:number;topic:string;tags:string[];lines:string[];source:string};puzzle:Puzzle;status:CatalogStatus;message:string;title:string;pedagogy:PedagogyItem|null};
+export type CatalogItem={practice?:{level:number;topic:string;tags:string[];lines:string[];wrong?:string[];source:string};puzzle:Puzzle;status:CatalogStatus;message:string;title:string;pedagogy:PedagogyItem|null};
 
 function publishReady(puzzle:Puzzle){
   return [puzzle.validation.structure,puzzle.validation.moveLegality,puzzle.validation.solutionChecked].every(check=>check?.status==='passed');

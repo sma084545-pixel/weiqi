@@ -16,7 +16,13 @@ async function fillDiscussion(page:Page,prefix='第一次'){
 }
 
 test('stage 6 and teacher view expose the installed cooperative route',async({page})=>{
-  await page.goto('/#/route/STAGE-06');await expect(page.getByText(/同伴合作挑战（T12）/)).toBeVisible();await page.getByRole('link',{name:'进入同伴合作挑战'}).click();
+  await page.goto('/#/route/STAGE-06');
+  const scope=page.locator('.stage-detail .formal-status p');
+  await expect(scope).toBeVisible();
+  await expect(scope).toHaveText('可以先合作解题，或进入十三路实战。随时可以回到小盘再做比较。');
+  const entry=page.getByRole('link',{name:'进入同伴合作挑战',exact:true});
+  await expect(entry).toHaveAttribute('href','#/challenges/together');
+  await entry.click();
   await expect(page).toHaveURL(/#\/challenges\/together$/);await expect(page.getByRole('heading',{name:'一人提出计划，一人寻找回应'})).toBeVisible();
   await expect(page.getByText('开放讨论 · 不计时 · 不排名')).toBeVisible();await expect(page.getByText(/不是官方双人围棋/)).toBeVisible();
   await page.goto('/#/teacher');await expect(page.getByRole('link',{name:'打开同伴合作挑战'})).toHaveAttribute('href','#/challenges/together');

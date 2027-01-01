@@ -69,7 +69,7 @@ export function ContinuationDialog({initialMode, humanColor, difficulty, nextCol
         {Object.entries(AI_DIFFICULTIES).map(([id, value]) => <option key={id} value={id}>{value.label}</option>)}
       </select></label>}
       {mode === 'guided' && <label>辅助训练对手<select value={partner} onChange={event => setPartner(event.target.value as GuidedOptions['opponent'])}>
-        <option value="local">本地教学伙伴（可离线）</option><option value="katago">KataGo（需联网）</option>
+        <option value="local">本地教学伙伴（可离线）</option><option value="katago">KataGo（需连接引擎）</option>
       </select></label>}
       {issue && <p className="review-error" role="alert">{issue}</p>}
       <div className="dialog-actions"><button type="submit" className="primary-action" disabled={saving||(mode==='online'&&!online?.enabled)}>{mode === 'online' ? '发送续弈邀请' : mode === 'variation' ? '创建变化' : `开始${modeLabels[mode]}`}</button><button type="button" disabled={saving} onClick={onClose}>取消</button></div>

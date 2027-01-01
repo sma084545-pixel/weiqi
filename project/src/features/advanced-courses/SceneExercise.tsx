@@ -1,3 +1,4 @@
+import {TeachBack} from './TeachingPrompts';
 import {useMemo,useState} from 'react';
 import {Board} from '../../components/Board';
 import {boardFromPosition,displayCoord} from '../../core/coordinates';
@@ -48,6 +49,7 @@ export function SceneExercise({scene,attempt,onRecord,projector=false}:{scene:Co
   else setResponse({kind:'point',at});setFeedback(null);
  };
  const submit=()=>{
+  setShowLiberties(false);
   const value=response??(scene.interaction==='points'?{kind:'points' as const,points:[]}:null);
   if(!value){setFeedback({verdict:'incomplete',message:'先作出自己的选择，再验证。',detail:'不用计时，也可以先看一层提示。'});return;}
   const result=judgeScene(scene,value);setFeedback(result);setShowLine(false);
@@ -76,5 +78,6 @@ export function SceneExercise({scene,attempt,onRecord,projector=false}:{scene:Co
   <section className="adv-hints" aria-label="分层提示"><button type="button" aria-expanded={hint>0} onClick={()=>setHint(Math.min(3,hint+1))} disabled={hint===3}>{hint===0?'提示 1：观察什么':hint===1?'提示 2：考虑关系':hint===2?'提示 3：关键步骤':'三层提示已展开'}</button>{hint>0&&<button type="button" onClick={()=>setHint(0)}>隐藏提示</button>}{hint>0&&<ol>{scene.hints.slice(0,hint).map((h,i)=><li key={i}>{h}</li>)}</ol>}</section>
   {feedback&&<div className={`adv-feedback verdict-${feedback.verdict}`} role="status" data-verdict={feedback.verdict}><h4>{titles[feedback.verdict]}</h4><strong>{feedback.message}</strong><p>{feedback.detail}</p>{feedback.verdict==='unknown'&&<p>此选择不计作错误，也不产生公开分数；可先与同伴讨论，或到自由实验棋盘继续探索。</p>}{!['incomplete','illegal'].includes(feedback.verdict)&&scene.libertyTargets&&<button type="button" onClick={()=>setShowLiberties(!showLiberties)}>{showLiberties?'隐藏气的核对图':'核对气：黑独有／白独有／公气'}</button>}{!['incomplete','illegal'].includes(feedback.verdict)&&scene.lines.length>0&&<button type="button" onClick={()=>setShowLine(!showLine)}>{showLine?'收起核查变化':'查看已核查变化与反驳'}</button>}</div>}
   {showLine&&<GuidedExample scene={scene} projector={projector}/>}
+  {feedback&&['success','suboptimal','failure'].includes(feedback.verdict)&&<TeachBack sceneId={scene.id}/>}
  </section>;
 }

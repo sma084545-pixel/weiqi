@@ -1,4 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { StudyGuide } from './StudyGuide';
+import { hasFocus } from './focusLessons';
+import { reviewLabel, type Edit } from './Notebook';
+import { actualFeedback, cornerHints, onBoard } from './reading';
+import { displayCoord } from '../../core/coordinates';
 import { Board } from '../../components/Board';
 import { GameTimeline, useGameHistory } from '../../components/GameTimeline';
 import type { BoardMarker } from '../../components/board.types';
@@ -23,6 +28,8 @@ import {
 import {
   createPuzzleProgressStore,
   currentAttempt,
+  editMistake,
+  mistakeFor,
   recordPuzzleAttempt,
   type PuzzleProgress,
 } from './progress';
@@ -253,11 +260,12 @@ type PlayerProps = {
   index: number;
   total: number;
   attempt?: ReturnType<typeof currentAttempt>;
-  onAttempt: (verdict: PuzzleVerdict, hints: number[]) => void;
+  onAttempt: (verdict: PuzzleVerdict, hints: number[], answer?: string) => void;
+  onRelated?: (id: string) => void;
   onList: () => void;
   onNext: () => void;
 };
-function PuzzlePlayer({ item, index, total, attempt, onAttempt, onList, onNext }: PlayerProps) {
+function PuzzlePlayer({ item, index, total, attempt, onAttempt, onRelated, onList, onNext }: PlayerProps) {
   const { puzzle } = item,
     reduced = useReducedMotion();
   const practice = item.practice,
@@ -277,6 +285,8 @@ function PuzzlePlayer({ item, index, total, attempt, onAttempt, onList, onNext }
     start.ok ? null : { verdict: 'invalid', message: '题目起点未通过规则验证，暂不能落子。' },
   );
   const [hints, setHints] = useState(new Set<number>());
+  const usedHints = useRef(new Set<number>());
+  const mistake = mistakeFor(attempt);
   const [numberValue, setNumberValue] = useState('');
   const [points, setPoints] = useState<Coord[]>([]);
   const [labels, setLabels] = useState<Ownership[]>([]);
@@ -304,6 +314,8 @@ function PuzzlePlayer({ item, index, total, attempt, onAttempt, onList, onNext }
 
   const reset = () => {
     clearPending();
+    usedHints.current.clear();
+    setHints(new Set());
     setOffTree(false);
     setFeedback(start.ok ? null : { verdict: 'invalid', message: '题目起点未通过规则验证，暂不能落子。' });
     setTreeState(start.ok ? start.value : null);
@@ -315,20 +327,33 @@ function PuzzlePlayer({ item, index, total, attempt, onAttempt, onList, onNext }
     setOptions([]);
     setText('');
   };
-  const retry = () => {
-    setHints(new Set());
-    reset();
-  };
-  const toggleHint = (hint: number) =>
+  const retry = reset;
+  const toggleHint = (hint: number) => {
+    usedHints.current.add(hint);
     setHints((previous) => {
       const next = new Set(previous);
       if (next.has(hint)) next.delete(hint);
       else next.add(hint);
       return next;
     });
+  };
+  const record = (result: GradeResult) => {
+    let answer = '';
+    if (result.verdict === 'failure') {
+      const coord = (p: Coord) => displayCoord(p, puzzle.initialPosition.size);
+      const selected = puzzle.answer.type === 'number' ? '填写了 ' + numberValue
+        : puzzle.answer.type === 'point-set' ? '选点 ' + (points.map(coord).join('、') || '无')
+        : puzzle.answer.type === 'reason-choice' ? '选择了 ' + puzzle.answer.options
+            .filter(o => options.includes(o.optionId)).map(o => o.text).join('、')
+        : puzzle.answer.type === 'region-labels' ? '标记了 ' + labels.length + ' 处'
+        : result.state ? '实下变化 ' + onBoard(result.state) : '';
+      answer = [selected, result.detail].filter(Boolean).join('。');
+    }
+    onAttempt(result.verdict, [...usedHints.current], answer);
+  };
   const finish = (result: GradeResult) => {
     setFeedback(result);
-    onAttempt(result.verdict, [...hints]);
+    record(result);
   };
 
   const submitStatic = () => {
@@ -364,6 +389,8 @@ function PuzzlePlayer({ item, index, total, attempt, onAttempt, onList, onNext }
         ? { row: line.charCodeAt(offset + 1) - 97, col: line.charCodeAt(offset) - 97 }
         : undefined;
     const result = gradeTreeMove(puzzle, treeState, nodeId, at, preferred);
+    if (practice && result.state && result.verdict === 'success')
+      result.detail = actualFeedback(result.state, false, puzzle.targetMarkers[0]?.points[0]);
     if (result.verdict === 'unknown') setOffTree(true);
     if (result.verdict === 'illegal') {
       finish(result);
@@ -405,16 +432,18 @@ function PuzzlePlayer({ item, index, total, attempt, onAttempt, onList, onNext }
                 : replyNode.outcome === 'success'
                   ? '这条变化达到本题标准。'
                   : '对方已回应，请继续找下一手。',
-            detail: (reply.type === 'pass' ? '白方停一手。' : '') + replyNode.explanation,
+            detail: practice && reply.type === 'place' && replyNode.outcome !== 'continue'
+              ? actualFeedback(replyResult.state, replyNode.outcome === 'failure', puzzle.targetMarkers[0]?.points[0])
+              : (reply.type === 'pass' ? '白方停一手。' : '') + replyNode.explanation,
             state: replyResult.state,
             node: replyNode,
           };
           setFeedback(final);
-          if (final.verdict !== 'continue') onAttempt(final.verdict, [...hints]);
+          if (final.verdict !== 'continue') record(final);
         },
         reduced ? 0 : 500,
       );
-    } else onAttempt(result.verdict, [...hints]);
+    } else record(result);
   };
 
   const back = () => {
@@ -479,8 +508,9 @@ function PuzzlePlayer({ item, index, total, attempt, onAttempt, onList, onNext }
       feedback?.verdict === 'success' ||
       feedback?.verdict === 'failure');
   const playing = practice && puzzle.answer.type === 'move-tree';
+  const prepared = practice && start.ok ? cornerHints(puzzle, start.value) : null;
   const displayed = line
-    ? { ...puzzle, hints: [puzzle.hints[0], puzzle.hints[1], '参考变化　' + lineText(line)] }
+    ? { ...puzzle, hints: [prepared?.[0] ?? puzzle.hints[0], prepared?.[1] ?? puzzle.hints[1], '参考变化　' + lineText(line)] }
     : puzzle;
   return (
     <article
@@ -767,6 +797,15 @@ function PuzzlePlayer({ item, index, total, attempt, onAttempt, onList, onNext }
           )}
         </aside>
       </div>
+      {mistake && <div role="status" className="puzzle-notebook">
+        <strong>已收录到本机错题本</strong> · {reviewLabel(mistake, Date.now())}
+        {feedback?.verdict === 'success' && usedHints.current.size > 0 &&
+          '。这次看过提示或题解，复习安排保持不变。'}
+        <button type="button" onClick={retry}>隐藏答案再练</button>
+      </div>}
+      {!pending && !history.viewingHistory && (hints.has(2) ||
+        (feedback && ['success', 'failure', 'discussion', 'unknown'].includes(feedback.verdict))) &&
+        <StudyGuide item={item} openRelated={onRelated} onOpen={() => usedHints.current.add(2)} />}
       <HintPanel puzzle={displayed} open={hints} onToggle={toggleHint} onRetry={retry} />
       {source && (
         <p className="practice-source">
@@ -795,9 +834,11 @@ function PuzzlePlayer({ item, index, total, attempt, onAttempt, onList, onNext }
 export function PuzzleRunner({
   catalog,
   initialSelectedId = null,
+  initialReview = false,
 }: {
   catalog?: CatalogItem[];
   initialSelectedId?: string | null;
+  initialReview?: boolean;
 }) {
   const resolved = useMemo(() => {
     if (catalog) return catalog;
@@ -820,15 +861,30 @@ export function PuzzleRunner({
   const loaded = useMemo(() => store.load(), [store]);
   const [progress, setProgress] = useState<PuzzleProgress>(loaded.ok ? loaded.value : loaded.fallback);
   const [storageMessage, setStorageMessage] = useState(loaded.ok ? '' : loaded.message);
-  const [filters, setFilters] = useState(defaults);
+  const [filters, setFilters] = useState({ ...defaults, review: initialReview ? 'all' : '' });
   const [page, setPage] = useState(1);
-  const results = useMemo(() => filterEntries(entries, filters, progress), [entries, filters, progress]);
+  const [now, setNow] = useState(() => Date.now());
+  const results = useMemo(() => filterEntries(entries, filters, progress, now), [entries, filters, progress, now]);
   // Snapshot the filtered order. Completing an unseen puzzle removes it from live results.
   const [session, setSession] = useState<{ queue: Entry[]; index: number } | null>(() => {
     const index = entries.findIndex((e) => e.item.puzzle.id === initialSelectedId);
     return index < 0 ? null : { queue: entries, index };
   });
   const selected = session?.queue[session.index]?.item;
+  const routeReview = useRef(initialReview);
+  useEffect(() => {
+    if (routeReview.current === initialReview) return;
+    routeReview.current = initialReview;
+    setFilters({ ...defaults, review: initialReview ? 'all' : '' });
+    setPage(1);
+    setSession(null);
+  }, [initialReview]);
+  useEffect(() => {
+    if (selected) return;
+    setNow(Date.now());
+    const tick = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(tick);
+  }, [selected]);
   const returnTo = useRef<string | null>(null);
   useEffect(() => {
     if (selected) {
@@ -843,14 +899,18 @@ export function PuzzleRunner({
     trigger?.focus({ preventScroll: true });
     (trigger ?? document.getElementById('library-results'))?.scrollIntoView?.({ block: 'center' });
   }, [selected]);
-  const saveAttempt = (verdict: PuzzleVerdict, hints: number[]) => {
-    if (!selected || selected.message === '教师草稿预览' || verdict === 'continue' || verdict === 'invalid')
-      return;
-    const next = recordPuzzleAttempt(progress, selected.puzzle.id, selected.puzzle.revision, verdict, hints);
+  const commit = (next: PuzzleProgress) => {
+    setNow(Date.now());
     setProgress(next);
     if (!loaded.ok) return;
     const result = store.save(next);
     if (!result.ok) setStorageMessage(result.message);
+  };
+  const edit: Edit = (id, revision, note) => commit(editMistake(progress, id, revision, note));
+  const saveAttempt = (verdict: PuzzleVerdict, hints: number[], answer?: string) => {
+    if (!selected || selected.message === '教师草稿预览' || verdict === 'continue' || verdict === 'invalid')
+      return;
+    commit(recordPuzzleAttempt(progress, selected.puzzle.id, selected.puzzle.revision, verdict, hints, answer));
   };
   const list = () => {
     const id = selected?.puzzle.id;
@@ -884,6 +944,11 @@ export function PuzzleRunner({
           total={session.queue.length}
           attempt={preview ? undefined : currentAttempt(progress, selected.puzzle.id, selected.puzzle.revision)}
           onAttempt={saveAttempt}
+          onRelated={catalog ? undefined : (id) => {
+            const pair = entries.find(e => e.item.puzzle.id === id && hasFocus(e.item));
+            if (pair) setSession({ queue: [pair], index: 0 });
+            else setStorageMessage('此对照题在当前题库中不可用，原题已保留。');
+          }}
           onList={list}
           onNext={() =>
             session.index + 1 < session.queue.length
@@ -899,6 +964,8 @@ export function PuzzleRunner({
       {localCount > 0 && <p className="local-content-note">另含当前设备发布的 {localCount} 道本机题。</p>}
       <PuzzleLibrary
         all={entries}
+        edit={edit}
+        now={now}
         results={results}
         progress={progress}
         filters={filters}

@@ -10,7 +10,7 @@ async page=>{
   const board=p=>p.locator('.guided-board-panel>.shared-board');
   try{
     const {p}=await create(1280);
-    await p.goto(base+'/#/route');await p.getByRole('heading',{name:'十二课学习路线',exact:true}).waitFor();assert(await p.locator('[data-stage-id]').count()===12,'preserve twelve lessons');
+    await p.goto(base+'/#/route');await p.getByRole('heading',{name:'三十课学习路线',exact:true}).waitFor();assert(await p.locator('[data-stage-id]').count()===30,'preserve twelve lessons');
     assert(await p.locator('[data-stage-id="STAGE-06"] + .guided-route-bridge').count()===1,'bridge follows course6');
     await p.locator('.guided-route-bridge a').click();await p.getByRole('heading',{name:'第一盘，只记住三件事'}).waitFor();assert(await p.locator('.guided-onboarding li').count()===3,'short first use');await btn(p,'开始第一盘辅助对局');await btn(p,'开始辅助对局');await attr(p,'data-move-count',0);
     assert(await board(p).getByRole('gridcell').count()===81,'complete9board');

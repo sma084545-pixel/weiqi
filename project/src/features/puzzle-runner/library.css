@@ -605,3 +605,270 @@
     display: none;
   }
 }
+
+/* Study views stay inside the catalog so the normal search and paging controls
+   work on the notebook and on the annotated selection as well. */
+.study-modes,
+.review-controls,
+.entry-actions,
+.replay-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.study-modes {
+  border-bottom: 1px solid var(--edge);
+  margin: 0 0 14px;
+}
+.study-modes button,
+.review-controls button,
+.notebook-entry button,
+.puzzle-notebook button,
+.replay-controls button,
+.replay-controls select,
+.transfer-button {
+  border-radius: 6px;
+  border: 1px solid var(--edge, #c8d6ce);
+  background: white;
+  color: var(--green);
+  font-weight: 700;
+  padding: 7px 12px;
+  min-height: 40px;
+  cursor: pointer;
+}
+.study-modes button {
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  color: var(--sub);
+  padding: 7px 9px;
+}
+.study-modes button[aria-pressed="true"] {
+  color: var(--forest);
+  border-bottom-color: var(--forest);
+}
+.study-modes small {
+  margin-left: 7px;
+  font-size: 12px;
+  color: #924d1a;
+}
+.library-scope-note,
+.notebook-panel,
+.puzzle-notebook {
+  margin: 12px 0;
+  line-height: 1.7;
+  color: var(--sub, #355847);
+  font-size: 14px;
+}
+.notebook-panel,
+.puzzle-notebook {
+  background: #faf7ef;
+  padding: 12px 16px;
+  border-radius: 9px;
+}
+.puzzle-notebook button {
+  margin-left: 10px;
+}
+.review-controls button[aria-pressed="true"],
+.review-controls .start-review {
+  background: var(--forest);
+  color: white;
+  border-color: var(--forest);
+}
+.review-controls .start-review {
+  margin-left: auto;
+}
+.notebook-panel summary,
+.notebook-entry summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--forest);
+  padding: 8px 0;
+}
+.notebook-panel summary {
+  padding-bottom: 0;
+}
+.notebook-panel p {
+  margin-top: 5px;
+}
+.notebook-entry {
+  grid-column: 1 / -1;
+  position: relative;
+  z-index: 1;
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  border-top: 1px solid var(--edge);
+  background: white;
+}
+.notebook-entry textarea {
+  display: block;
+  resize: vertical;
+  width: 100%;
+  min-height: 64px;
+  background: #f7faf7;
+  border: 1px solid #a7bcaf;
+  padding: 7px;
+  margin: 5px 0 8px;
+  border-radius: 5px;
+  font-size: 16px;
+}
+.notebook-entry label {
+  display: block;
+  margin-top: 8px;
+}
+.notebook-entry [role="group"] {
+  margin-top: 7px;
+  color: #894919;
+}
+.library-meta .focus-label {
+  border-left: 1px solid var(--edge);
+  padding-left: 7px;
+  color: #87552c;
+}
+.study-guide {
+  margin: 16px 0;
+  border-radius: 10px;
+  border: 1px solid #b9cebf;
+  background: white;
+  overflow: hidden;
+}
+.guide-toggle {
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  width: 100%;
+  padding: 14px 20px;
+  text-align: left;
+  border: 0;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--green);
+  background: #edf5ef;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.guide-toggle:focus-visible {
+  outline-offset: -4px;
+}
+.guide-toggle::after {
+  content: '＋';
+  margin-left: auto;
+}
+.guide-toggle[aria-expanded="true"]::after {
+  content: '−';
+}
+.guide-toggle span {
+  font-size: 14px;
+  font-weight: 500;
+}
+.study-guide dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 14px 24px;
+  margin: 18px 22px 20px;
+  max-width: 88ch;
+  line-height: 1.8;
+}
+.study-guide dt,
+.guided-replay strong {
+  font-weight: 800;
+  color: var(--green);
+}
+.study-guide dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.transfer-button {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+}
+.guided-replay {
+  display: grid;
+  grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  border-top: 1px solid var(--line);
+  padding: 18px 22px;
+  line-height: 1.75;
+  font-size: 15px;
+}
+.guided-replay > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.guided-replay p {
+  margin: 6px 0;
+}
+.guided-replay .shared-board {
+  margin: 8px 0;
+}
+.replay-observation {
+  background: #fff9eb;
+  border-left: 3px solid #cb9c53;
+  margin: 16px 0;
+  padding: 12px;
+}
+.replay-controls {
+  justify-content: space-between;
+  font-size: 14px;
+}
+.replay-controls button:disabled {
+  cursor: default;
+  opacity: .55;
+}
+.replay-controls select {
+  margin-inline-start: 8px;
+}
+@media(max-width: 760px) {
+  .guided-replay {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+    gap: 12px;
+  }
+  .study-guide dl {
+    margin: 14px;
+    gap: 10px;
+    font-size: 15px;
+  }
+  .guide-toggle {
+    padding: 12px;
+  }
+  .guide-toggle span {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .study-modes {
+    font-size: 14px;
+    gap: 2px;
+  }
+  .study-modes button {
+    padding: 7px 5px;
+  }
+  .study-modes small {
+    display: none;
+  }
+  .review-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    font-size: 14px;
+  }
+  .review-controls .start-review {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .puzzle-notebook button {
+    margin: 6px 0 0;
+    display: block;
+  }
+}
+.notebook-panel .record-link {
+  display: inline-block;
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding-top: 10px;
+}

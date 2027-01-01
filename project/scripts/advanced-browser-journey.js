@@ -20,9 +20,9 @@ async (page) => {
  },key);
  const shot=async(name,q=p)=>{await q.evaluate(()=>{scrollTo(0,0);if(document.activeElement instanceof HTMLElement)document.activeElement.blur();});await q.screenshot({path:'output/playwright/'+name,fullPage:true});};
  try{
-  await p.goto(base+'#/route');await p.getByRole('heading',{name:'十二课学习路线',exact:true}).waitFor();
-  assert(await p.locator('[data-stage-id]').count()===12,'not 12 stages');
-  const order=await p.locator('[data-stage-id]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-stage-id')));assert(order.join(',')===Array.from({length:12},(_,i)=>'STAGE-'+String(i+1).padStart(2,'0')).join(','),'stage order');
+  await p.goto(base+'#/route');await p.getByRole('heading',{name:'三十课学习路线',exact:true}).waitFor();
+  assert(await p.locator('[data-stage-id]').count()===30,'not 30 stages');
+  const order=await p.locator('[data-stage-id]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-stage-id')));assert(order.join(',')===Array.from({length:30},(_,i)=>'STAGE-'+String(i+1).padStart(2,'0')).join(','),'stage order');
   await p.getByRole('heading',{name:'进阶篇 · 从“会下”到“会判断”',exact:true}).waitFor();
   checks.push('twelve consecutive stages, actual divider, no unlock gate');
   await shot('advanced-route-1280.png');

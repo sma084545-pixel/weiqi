@@ -22,6 +22,7 @@ import type {ReviewRecord} from './model';
 import {commitReviewRecord} from './storage';
 import {useWholeGameReview} from './useWholeGameReview';
 import {ContinuationDialog} from './ContinuationDialog';
+import {notebookLink} from '../studio/Notebook';
 import {OriginalReviewReport} from './OriginalReviewReport';
 import {VariationList} from './VariationList';
 import type {OnlineReviewContinuation} from '../online-game/RoomContinuation';
@@ -325,6 +326,7 @@ export function ReviewWorkspace({initialRecord, initialTab, initialDifficulty = 
             startLabel={active ? '返回分支起点' : '回到开局'} latestLabel={active ? '跳到分支末尾' : '跳到主线末尾'}
             positionLabel={setup ? '摆棋记录' : '当前所选局面'} disabled={!!loaded.error}
             help="拖动或用方向键切换局面。从历史节点下新手会保存另一条变化。"/>
+          {!active && !loaded.error && record.game.moves[point.step]?.type==='place' && <a className="study-direct" href={notebookLink(record.id,point.step)}>把当前局面做成训练卡 →</a>}
           <div className="review-buttons" aria-label="复盘操作">
             <button type="button" aria-pressed={setup} disabled={!canEdit} onClick={() => setup ? selectLine(active.fork.lineId, active.fork.step) : start('setup')}>{setup ? '退出自由摆棋' : '自由摆棋'}</button>
             <button type="button" disabled={!canEdit} onClick={() => setup ? setChoice('variation') : start('variation')}>创建变化</button>

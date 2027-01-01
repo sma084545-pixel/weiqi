@@ -1,3 +1,4 @@
+import {notebookLink} from '../studio/Notebook';
 import {displayCoord} from '../../core/coordinates';
 import type {ReviewRecord} from './model';
 import {sampleComment} from './analysis';
@@ -40,7 +41,7 @@ export function OriginalReviewReport({record, review, onJump, onRetry}: {
           {moment.refutation && <p>已验证的下一手：对手可在 {displayCoord(moment.refutation.at, game.size)} 提走 {moment.refutation.captured} 颗棋。</p>}
           {comment && <p className="review-engine-note">{comment}</p>}
           <div className="review-buttons">
-            <button type="button" onClick={() => onJump(moment.index)}>查看这一手</button>
+            <a className="study-direct" href={notebookLink(record.id,moment.beforeIndex)}>做成复盘练习</a><button type="button" onClick={() => onJump(moment.index)}>查看这一手</button>
             <button type="button" onClick={() => onRetry(moment.beforeIndex)}>重新尝试（回到落子前）</button>
           </div>
         </article>;

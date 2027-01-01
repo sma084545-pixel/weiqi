@@ -1,5 +1,5 @@
 import Ajv from 'ajv';
-import schema from '../../schemas/content.schema.json';
+import schema from '../../schemas/content.schema.json' with {type:'json'};
 import type {ContentDocument} from './content.generated';
 import {boardFromPosition, layoutKey} from './coordinates';
 export type ValidationIssue = {code:string;path:string;message:string};

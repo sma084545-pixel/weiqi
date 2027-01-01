@@ -1,0 +1,49 @@
+/* Scope all controls to the lesson. Shared Board buttons keep their own hit areas. */
+.entry-lesson,.bridge-panel{margin:24px 0;padding:clamp(16px,3vw,30px);background:#fff;border:1px solid var(--line);border-radius:10px;min-width:0;overflow-wrap:anywhere}
+.entry-lesson h2,.bridge-intro h2{margin:0 0 10px;font:700 clamp(24px,2.6vw,32px)/1.3 "Songti SC","Noto Serif SC",serif}
+.entry-lesson .entry-eyebrow,.bridge .entry-eyebrow{color:var(--green);font-size:.9em;font-weight:750;margin:0 0 6px}
+.entry-check{padding-top:18px;border-top:1px solid var(--line);margin-top:18px}
+.entry-check h3,.bridge-action h3{font-size:1.06em;line-height:1.55;margin:0 0 6px}
+.entry-check [role=group],.bridge-row,.bridge-menu,.entry-pair,.bridge-key{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.entry-check [role=group],.bridge-row{margin-top:10px}
+.entry-check button,.bridge button:not(.intersection),.bridge select{background:#fff;font:inherit;font-weight:650;color:var(--green);border:1px solid var(--green);padding:8px 14px;min-height:44px;border-radius:6px;cursor:pointer;max-width:100%}
+.entry-check button[aria-pressed=true],.bridge button[aria-pressed=true],.bridge button.bridge-submit{background:var(--green);color:#fff}
+.bridge button:disabled{opacity:.52;cursor:default}
+.entry-check .entry-reason,.bridge-verdict,.bridge-demo{background:var(--green-soft);border-left:3px solid var(--green);padding:12px 16px;margin-top:14px}
+.entry-pair{margin-top:22px;padding:16px 18px;background:#f2f5ef;justify-content:space-between;gap:16px}
+.entry-pair>p{flex:1 1 340px}
+.entry-pair a,.bridge .page-intro a{font-weight:700;color:var(--green)}
+.bridge-menu{justify-content:space-between;gap:16px}
+.bridge-menu label{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-weight:700;min-width:0}
+.bridge-menu select{min-width:0;font-weight:500;text-overflow:ellipsis}
+.bridge-menu .bridge-row{margin-top:0}
+.bridge-intro>p:last-child{font-size:1.1em}
+.bridge-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(16px,4vw,44px);align-items:start;margin-top:20px}
+.bridge-columns>div{min-width:0}
+.bridge-key{font-weight:700;justify-content:center;gap:6px 20px;margin-bottom:8px}
+.bridge .board-frame{margin-inline:auto}
+.bridge-zoom{justify-content:center;font-size:.9em}
+.bridge .bridge-alert{color:#922d14;font-weight:650;margin-top:12px}
+.bridge-verdict[data-met=false]{background:#fcf4e8;border-color:#976027}
+.bridge-verdict button{margin-top:10px}
+.bridge-demo{margin-top:0}
+.bridge-readout{margin-top:14px;padding:12px 14px;font-size:.94em;border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.bridge-readout p+p,.bridge-hints li+li{margin-top:6px}
+.bridge-readout p:first-child{font-weight:750}
+.bridge-help{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.bridge-hints{margin-block:14px;padding-left:24px}
+.bridge-transfer,.bridge .bridge-fine{padding-top:16px;margin-top:16px;line-height:1.7}
+.bridge .bridge-fine{border-top:1px solid var(--line);color:var(--muted);font-size:.88em}
+@media(max-width:750px){
+ .bridge-columns{grid-template-columns:minmax(0,1fr)}
+ .bridge-menu label{display:grid;grid-template-columns:minmax(0,1fr);width:100%;gap:4px}
+ .bridge-menu .bridge-row{justify-content:space-between;width:100%}
+ .bridge select{width:100%}
+ .bridge-row{gap:8px}
+ .bridge button:not(.intersection){padding:8px 12px}
+}
+/* Reserve coordinate labels and the viewport gutter before sizing intersections. */
+.bridge .board-viewport{scrollbar-gutter:auto}
+.bridge .board-frame{--bridge-span:clamp(var(--board-min), calc(100cqi - 42px), var(--board-ideal))}
+.bridge .board-grid,.bridge .column-labels{width:var(--bridge-span)}
+.bridge .board-grid,.bridge .row-labels{height:var(--bridge-span)}

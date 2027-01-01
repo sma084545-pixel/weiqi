@@ -31,6 +31,9 @@ async function startOfflineSupport(){
 export function initializeOfflineSupport(){initializationPromise??=startOfflineSupport();return initializationPromise;}
 
 export async function prepareOffline(){
+  // Do not let the install-time GET_STATUS mark a concurrent manual refresh ready early.
+  await initializeOfflineSupport();
+  if(current.phase==='preparing')return getOfflineStatus();
   if(!registration){emit({phase:'unsupported',message:'当前页面不满足 Service Worker 部署条件。'});return getOfflineStatus();}
   emit({phase:'preparing',message:'正在逐项核对并缓存必要资源。'});
   try{const response=await fetch(new URL('./offline-assets.json',document.baseURI),{cache:'no-store'});if(!response.ok)throw new Error('离线资源清单不可读取。');const manifest=await response.json() as {version:string;resources:string[]};if(manifest.version!==APP_VERSION)throw new Error('离线资源清单版本与应用不一致。');const worker=await activeWorker();if(!worker)throw new Error('离线服务尚未接管本页。');applyReply(await messageWorker(worker,{type:'PREPARE_OFFLINE',resources:manifest.resources,version:manifest.version}));}

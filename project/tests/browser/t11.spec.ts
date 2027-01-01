@@ -5,7 +5,13 @@ const evidence='output/playwright/t11';
 test.beforeAll(async()=>{await mkdir(evidence,{recursive:true});});
 
 test('stage 5 opens the installed short lesson and keeps free play available',async({page})=>{
-  await page.goto('/#/route/STAGE-05');await expect(page.getByText('眼与基础死活小课（T11）已安装')).toBeVisible();await page.getByRole('link',{name:'进入眼与死活小课'}).click();
+  await page.goto('/#/route/STAGE-05');
+  const scope=page.locator('.stage-detail .formal-status p');
+  await expect(scope).toBeVisible();
+  await expect(scope).toHaveText('先对照真眼、假眼，再试着把一片空分成两只眼。');
+  const entry=page.getByRole('link',{name:'进入眼与死活小课',exact:true});
+  await expect(entry).toHaveAttribute('href','#/learn/life');
+  await entry.click();
   await expect(page.getByRole('heading',{name:'先问一手能不能下，再谈“活”与“死”'})).toBeVisible();await expect(page.getByRole('link',{name:'返回自由对弈'}).first()).toHaveAttribute('href','#/play/full-game');
 });
 

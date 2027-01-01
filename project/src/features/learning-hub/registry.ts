@@ -1,3 +1,4 @@
+import {extendedLessons} from '../extended-lessons/data';
 import {advancedLessons} from '../advanced-courses/data';
 import type {ModuleRegistration,ModuleRegistry,RouteResolution} from './types';
 
@@ -28,8 +29,18 @@ export const LEGACY_PUZZLE_ROUTE='#/challenge/try-one' as const;
 
 export const stageRoute=(number:number)=>`#/route/STAGE-${String(number).padStart(2,'0')}` as const;
 
+export const studyRoutes=[
+  ['connection','连接与切断','#/learn/connection'],
+  ['endgame','官子与形势判断','#/learn/endgame'],
+  ['games','棋局精讲','#/learn/games'],
+  ['club','围棋文化与社团活动','#/learn/club'],
+  ['notebook','复盘训练本','#/learn/notebook'],
+  ['mistakes','错题本','#/challenges?review=mistakes']
+] as const;
 export const MODULE_DEFINITIONS:readonly ModuleRegistration[]=[
-  {id:'member-feedback',route:FEEDBACK_ROUTE,label:'可跳过的活动反馈',requiredContentIds:[],availability:'available',returnRoute:HOME_ROUTE,trackVisit:false},
+  ...studyRoutes.map(([id,label,route])=>({id,label,route,requiredContentIds:[],availability:'available' as const,returnRoute:ROUTE_ROUTE,trackVisit:true})),
+  ...extendedLessons.map(l=>({id:'stage-'+l.number+'-guide',label:l.title,route:stageRoute(l.number),requiredContentIds:[],availability:'available' as const,returnRoute:ROUTE_ROUTE,trackVisit:true})),
+  {id:'member-feedback' ,route:FEEDBACK_ROUTE,label:'可跳过的活动反馈',requiredContentIds:[],availability:'available',returnRoute:HOME_ROUTE,trackVisit:false},
   {id:'evidence-log',route:EVIDENCE_ROUTE,label:'反馈与资源迭代',requiredContentIds:[],availability:'available',returnRoute:TEACHER_ROUTE,trackVisit:false},
   {id:'learning-hub',route:HOME_ROUTE,label:'学习入口',requiredContentIds:[],availability:'available',returnRoute:HOME_ROUTE,trackVisit:false},
   {id:'learning-route',route:ROUTE_ROUTE,label:'学习路线',requiredContentIds:[],availability:'available',returnRoute:HOME_ROUTE,trackVisit:false},

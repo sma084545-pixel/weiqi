@@ -303,6 +303,7 @@ export function practiceItem(r: PracticeRecord): CatalogItem {
       topic,
       tags: r.tags,
       lines: r.lines ?? [],
+      wrong: r.wrong ?? [],
       source: drill ? '实战读图' : isCorner ? '角部死活' : '每周棋题',
     },
   };

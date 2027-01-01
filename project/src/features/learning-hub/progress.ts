@@ -17,31 +17,71 @@ function validProgress(value:unknown):value is LearningProgress{
   if(item.recentModuleId!==null&&typeof item.recentModuleId!=='string')return false;
   if(!item.stageMarks||typeof item.stageMarks!=='object'||Array.isArray(item.stageMarks))return false;
   if(item.advancedLessons!==undefined&&!validLessonRecords(item.advancedLessons))return false;
-  return Object.entries(item.stageMarks).every(([id,mark])=>/^STAGE-(0[1-9]|1[0-2])$/.test(id)&&(mark==='learned'||mark==='practice'));
+  return Object.entries(item.stageMarks).every(([id,mark])=>/^STAGE-(0[1-9]|[12][0-9]|30)$/.test(id)&&(mark==='learned'||mark==='practice'));
+}
+
+// 0.30 accepts only STAGE-01…12 inside stageMarks, but carries unrecognized
+// top-level fields forward on save. Keep a single UI map and split only on disk.
+// The backup service copies the entire value, so both maps stay in one record.
+const extendedId=/^STAGE-(1[3-9]|2[0-9]|30)$/;
+type StoredProgress=LearningProgress & {extendedStageMarks?:LearningProgress['stageMarks']};
+
+function unpackProgress(raw:string):LearningProgress|null{
+  let parsed:unknown;
+  try{parsed=JSON.parse(raw);}catch{return null;}
+  if(!validProgress(parsed))return null;
+  const {extendedStageMarks,...base}=parsed as StoredProgress;
+  // Accept earlier trial builds that included 13–30 directly. The next save
+  // will normalize them without silently picking between conflicting values.
+  if(extendedStageMarks===undefined)return base;
+  if(!extendedStageMarks||typeof extendedStageMarks!=='object'||Array.isArray(extendedStageMarks))return null;
+  for(const [id,mark] of Object.entries(extendedStageMarks)){
+    if(!extendedId.test(id)||(mark!=='learned'&&mark!=='practice'))return null;
+    const existing=base.stageMarks[id as StageId];
+    if(existing!==undefined&&existing!==mark)return null;
+  }
+  return {...base,stageMarks:{...base.stageMarks,...extendedStageMarks}};
+}
+
+function packProgress(progress:LearningProgress):StoredProgress{
+  const stageMarks={...progress.stageMarks};
+  const extendedStageMarks:LearningProgress['stageMarks']={};
+  for(const id of Object.keys(stageMarks) as StageId[]){
+    if(!extendedId.test(id))continue;
+    extendedStageMarks[id]=stageMarks[id];
+    delete stageMarks[id];
+  }
+  const stored:StoredProgress={...progress,stageMarks};
+  if(Object.keys(extendedStageMarks).length)stored.extendedStageMarks=extendedStageMarks;
+  else delete stored.extendedStageMarks;
+  return stored;
 }
 
 const storageFailure=(fallback:LearningProgress):ProgressResult<LearningProgress>=>({ok:false,issue:{code:'STORAGE_UNAVAILABLE',message:'本机学习记录暂时无法读取或保存；你仍可继续浏览。'},fallback});
 const invalidFailure=(fallback:LearningProgress):ProgressResult<LearningProgress>=>({ok:false,issue:{code:'INVALID_PROGRESS',message:'本机学习记录格式无法识别；内容资料没有被删除，可清除记录后重新开始。'},fallback});
 
 export function createLearningProgressStore(port:StoragePort){
+  // A tracked visit follows loading automatically. Do not let its empty
+  // fallback overwrite an unreadable original before the user can recover it.
+  let invalidOriginal=false;
   return {
     load():ProgressResult<LearningProgress>{
       const fallback=emptyLearningProgress();
       try{
         const raw=port.getItem(LEARNING_PROGRESS_KEY);
-        if(raw===null)return {ok:true,value:fallback};
-        let parsed:unknown;try{parsed=JSON.parse(raw);}catch{return invalidFailure(fallback);}
-        return validProgress(parsed)?{ok:true,value:parsed}:invalidFailure(fallback);
+        const value=raw===null?fallback:unpackProgress(raw);
+        invalidOriginal=value===null;
+        return value?{ok:true,value}:invalidFailure(fallback);
       }catch{return storageFailure(fallback);}
     },
     save(progress:LearningProgress):ProgressResult<LearningProgress>{
       const fallback=emptyLearningProgress();
-      if(!validProgress(progress))return invalidFailure(fallback);
-      try{port.setItem(LEARNING_PROGRESS_KEY,JSON.stringify(progress));return {ok:true,value:progress};}catch{return storageFailure(progress);}
+      if(invalidOriginal||!validProgress(progress))return invalidFailure(fallback);
+      try{port.setItem(LEARNING_PROGRESS_KEY,JSON.stringify(packProgress(progress)));return {ok:true,value:progress};}catch{return storageFailure(progress);}
     },
     clear():ProgressResult<LearningProgress>{
       const fallback=emptyLearningProgress();
-      try{port.removeItem(LEARNING_PROGRESS_KEY);return {ok:true,value:fallback};}catch{return storageFailure(fallback);}
+      try{port.removeItem(LEARNING_PROGRESS_KEY);invalidOriginal=false;return {ok:true,value:fallback};}catch{return storageFailure(fallback);}
     },
   };
 }

@@ -13,25 +13,25 @@ test('catalog exposes six categories, text difficulty filters, and no competitiv
   for(const name of ['气与连接','提子与打吃','连接与切断','眼与基础死活','面积与终局','开放讨论'])await expect(page.getByRole('option',{name,exact:true})).toHaveCount(1);
   for(const name of ['入门','基础','进阶','提高','高阶'])await expect(page.getByRole('button',{name})).toBeVisible();
   const text=await page.locator('main').innerText();expect(text).not.toMatch(/schemaVersion|solutionChecked/);await expect(page.locator('[data-testid="timer"],[data-testid="leaderboard"]')).toHaveCount(0);
-  await page.getByLabel('类别',{exact:true}).selectOption('开放讨论');await expect(page.locator('.puzzle-card')).toHaveCount(5);
+  await page.getByRole('combobox',{name:'类别',exact:true}).selectOption('开放讨论');await expect(page.locator('.puzzle-card')).toHaveCount(5);
   await page.screenshot({path:`${evidence}/1280-catalog.png`,fullPage:true});
 });
 
 test('number, point-set, reason choice, region labels, and open discussion complete through their own controls',async({page})=>{
   await openCard(page,'LIB-001');await page.getByTestId('number-answer').fill('4');await page.getByRole('button',{name:'提交回答'}).click();await expect(page.getByText('已达到标准')).toBeVisible();
-  await page.getByRole('button',{name:'返回列表'}).click();await openCard(page,'LIB-002');for(const [row,col] of [[0,1],[1,0]])await page.locator(`[data-row="${row}"][data-col="${col}"]`).click();await page.getByRole('button',{name:'提交回答'}).click();await expect(page.getByText('所选点集合完整且没有多选。')).toBeVisible();
-  await page.getByRole('button',{name:'返回列表'}).click();await openCard(page,'LIFE-001');for(const [row,col] of [[1,1],[1,3]])await page.locator(`[data-row="${row}"][data-col="${col}"]`).click();await page.getByRole('button',{name:'提交回答'}).click();await expect(page.getByText('所选点集合完整且没有多选。')).toBeVisible();
-  await page.getByRole('button',{name:'返回列表'}).click();await openCard(page,'AREA-005');await page.getByText('黑 10，白 15，白多 5；提子数不另加。').click();await page.getByRole('button',{name:'提交回答'}).click();await expect(page.getByText('选择符合本题已核查理由。')).toBeVisible();
-  await page.getByRole('button',{name:'返回列表'}).click();await openCard(page,'AREA-002');
+  await page.getByRole('button',{name:'返回列表',exact:true}).click();await openCard(page,'LIB-002');for(const [row,col] of [[0,1],[1,0]])await page.locator(`[data-row="${row}"][data-col="${col}"]`).click();await page.getByRole('button',{name:'提交回答'}).click();await expect(page.getByText('所选点集合完整且没有多选。')).toBeVisible();
+  await page.getByRole('button',{name:'返回列表',exact:true}).click();await openCard(page,'LIFE-001');for(const [row,col] of [[1,1],[1,3]])await page.locator(`[data-row="${row}"][data-col="${col}"]`).click();await page.getByRole('button',{name:'提交回答'}).click();await expect(page.getByText('所选点集合完整且没有多选。')).toBeVisible();
+  await page.getByRole('button',{name:'返回列表',exact:true}).click();await openCard(page,'AREA-005');await page.getByText('黑 10，白 15，白多 5；提子数不另加。').click();await page.getByRole('button',{name:'提交回答'}).click();await expect(page.getByText('选择符合本题已核查理由。')).toBeVisible();
+  await page.getByRole('button',{name:'返回列表',exact:true}).click();await openCard(page,'AREA-002');
   for(const [owner,points] of [['黑方',[[0,1],[0,3]]],['白方',[[4,1],[4,3]]],['中立',[[2,0],[2,1],[2,2],[2,3],[2,4]]]] as const){await page.locator('.owner-picker').getByText(owner,{exact:true}).click();for(const [row,col] of points)await page.locator(`[data-row="${row}"][data-col="${col}"]`).click();}
   await page.getByRole('button',{name:'提交回答'}).click();await expect(page.getByText('空点归属与教学假设一致。')).toBeVisible();
-  await page.getByRole('button',{name:'返回列表'}).click();await openCard(page,'DISC-001');await page.locator('textarea').fill('我选 E5 连接，因为两子会成为一块；白方可从 E4 回应。我会先复述同伴的理由再比较。');await page.getByRole('button',{name:'提交回答'}).click();await expect(page.getByText('开放讨论',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'返回列表',exact:true}).click();await openCard(page,'DISC-001');await page.locator('textarea').fill('我选 E5 连接，因为两子会成为一块；白方可从 E4 回应。我会先复述同伴的理由再比较。');await page.getByRole('button',{name:'提交回答'}).click();await expect(page.getByText('开放讨论',{exact:true})).toBeVisible();
 });
 
 test('move tree accepts multiple verified solutions, keeps legal uncovered moves unknown, and rejects illegal moves without changing turn',async({page})=>{
   await openCard(page,'CON-002');await page.locator('[data-row="1"][data-col="2"]').click();await expect(page.getByText('这条变化达到本题已核查标准。')).toBeVisible();
   await page.getByRole('button',{name:'重置本题'}).click();await page.locator('[data-row="2"][data-col="1"]').click();await expect(page.getByText('这条变化达到本题已核查标准。')).toBeVisible();
-  await page.getByRole('button',{name:'返回列表'}).click();await openCard(page,'CAP-001');await page.locator('[data-row="4"][data-col="4"]').click();await expect(page.getByText('目前未能判断')).toBeVisible();await expect(page.getByText(/不会记作错误/)).toBeVisible();
+  await page.getByRole('button',{name:'返回列表',exact:true}).click();await openCard(page,'CAP-001');await page.locator('[data-row="4"][data-col="4"]').click();await expect(page.getByText('目前未能判断')).toBeVisible();await expect(page.getByText(/不会记作错误/)).toBeVisible();
   await page.getByRole('button',{name:'重置本题'}).click();await expect(page.getByText('当前轮到 黑方')).toBeVisible();const occupied=page.locator('[data-row="2"][data-col="2"]');await expect(occupied).toHaveAttribute('aria-disabled','true');await expect(occupied).toHaveAttribute('aria-label',/占用，不可落/);await occupied.evaluate(element=>(element as HTMLButtonElement).click());await expect(page.getByText('当前轮到 黑方')).toBeVisible();
 });
 

@@ -1,11 +1,15 @@
 ---
 schemaVersion: 1
 id: DOC-README
-revision: 38
+revision: 39
 rulesetId: GO-CLUB-AREA-1
 ---
 
-# 围棋社工具包 · 0.30.0
+# 围棋社工具包 · 0.31.0
+
+先读[三十课使用指南](handoff/CURRICULUM_031.md)和[课程验收记录](handoff/CURRICULUM_QA_031.md)。从「学习路线」进入连接与切断、官子与形势判断、棋局精讲、社团活动、错题本和复盘训练本。
+
+本地源码基于 0.30.0，以下站点链接指向原公开站。0.31.0 的构建与验收在本机完成，未更新公开部署。
 
 [互动挑战题](https://sma084545-pixel.github.io/weiqi/#/challenges)包含 653 道题，分为五档难度。可搜索「入门 角部做活」或「征子」，也可按标签、题集和进度选题。见[来源、许可和验证方法](content/practice/README.md)。
 

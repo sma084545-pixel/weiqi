@@ -38,7 +38,7 @@ export function ReviewLibrary({recordId}: {recordId?: string}) {
     <ReviewWorkspace key={opened.record.id} port={port} initialRecord={opened.record} initialTab="continue"/>
   </div>;
   return <section className="review-library">
-    <h1>本机棋谱库</h1>
+    <h1>本机棋谱库</h1><p><a className="study-direct" href="#/learn/notebook">复盘训练本</a>　<a className="study-direct" href="#/learn/games">15 盘精讲棋谱</a></p>
     {opened.error && <p role="alert">{opened.error}</p>}
     {recordId ? <a href={REVIEW_LIBRARY_ROUTE}>查看本机全部棋谱</a> : <>
       <p>打开保存的原局和变化，或读取已导出的完整棋局 JSON。</p>

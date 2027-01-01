@@ -23,7 +23,7 @@ export interface ModuleRegistry {
   getById(id:string):ModuleRegistration|undefined;
 }
 
-export type StageId='STAGE-01'|'STAGE-02'|'STAGE-03'|'STAGE-04'|'STAGE-05'|'STAGE-06'|'STAGE-07'|'STAGE-08'|'STAGE-09'|'STAGE-10'|'STAGE-11'|'STAGE-12';
+export type StageId='STAGE-01'|'STAGE-02'|'STAGE-03'|'STAGE-04'|'STAGE-05'|'STAGE-06'|'STAGE-07'|'STAGE-08'|'STAGE-09'|'STAGE-10'|'STAGE-11'|'STAGE-12'|'STAGE-13'|'STAGE-14'|'STAGE-15'|'STAGE-16'|'STAGE-17'|'STAGE-18'|'STAGE-19'|'STAGE-20'|'STAGE-21'|'STAGE-22'|'STAGE-23'|'STAGE-24'|'STAGE-25'|'STAGE-26'|'STAGE-27'|'STAGE-28'|'STAGE-29'|'STAGE-30';
 export type StageMark='learned'|'practice';
 
 export interface LearningProgress {

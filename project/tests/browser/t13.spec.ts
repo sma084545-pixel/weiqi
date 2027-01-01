@@ -19,8 +19,12 @@ async function submitEmptyPrediction(page:Page,id:string){
 
 test('stage 3 and teacher view expose the installed T13 route',async({page})=>{
   await page.goto('/#/route/STAGE-03');
-  await expect(page.getByText(/围地数子练习（T13）已安装/)).toBeVisible();
-  await page.getByRole('link',{name:'进入围地与面积数子'}).click();
+  const scope=page.locator('.stage-detail .formal-status p');
+  await expect(scope).toBeVisible();
+  await expect(scope).toHaveText('可用六个终局算例核对围空与中立点，再到完整对局练习停手和确认。');
+  const entry=page.getByRole('link',{name:'进入围地与面积数子',exact:true});
+  await expect(entry).toHaveAttribute('href','#/learn/territory');
+  await entry.click();
   await expect(page).toHaveURL(/#\/learn\/territory$/);
   await expect(page.getByRole('heading',{name:'先确认，再逐区数面积'})).toBeVisible();
   await page.goto('/#/teacher');

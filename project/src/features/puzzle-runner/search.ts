@@ -1,6 +1,7 @@
+import { hasFocus } from './focusLessons';
 import type { Puzzle } from '../../core/content.generated';
 import { PUZZLE_CATEGORIES, type CatalogItem } from './catalog';
-import { currentAttempt, type PuzzleProgress } from './progress';
+import { currentAttempt, isDue, mistakeFor, type PuzzleProgress } from './progress';
 
 export const levels = ['全部难度', '入门', '基础', '进阶', '提高', '高阶'];
 export const levelTips = [
@@ -59,6 +60,8 @@ export const defaults = {
   answer: '',
   category: '',
   order: '',
+  review: '',
+  focus: false,
 };
 export type Filters = typeof defaults;
 export function describe(item: CatalogItem) {
@@ -89,6 +92,8 @@ export function describe(item: CatalogItem) {
     p.firstPlayer === 'B' ? '黑先' : '白先',
     read,
   ];
+  const focus = hasFocus(item);
+  if (focus) words.push('精讲');
   if (steps > 0) words.push(steps + '手');
   if (p.category === 'LIFE' || topic === '对杀') words.push('死活');
   if (!a) words.push(category);
@@ -101,6 +106,7 @@ export function describe(item: CatalogItem) {
     topic,
     tags,
     steps,
+    focus,
     index,
     category,
     size: String(size),
@@ -152,11 +158,12 @@ function query(text: string) {
     return group ?? [term];
   });
 }
-export function filterEntries(entries: Entry[], filters: Filters, progress: PuzzleProgress) {
+export function filterEntries(entries: Entry[], filters: Filters, progress: PuzzleProgress, now = Date.now()) {
   const f = filters,
     terms = query(f.text);
   const matches = entries.filter((e) => {
     if (
+      (f.focus && !e.focus) ||
       (f.tag && !e.tags.includes(f.tag)) ||
       (f.level && f.level !== e.level) ||
       (f.topic && f.topic !== e.topic) ||
@@ -166,13 +173,17 @@ export function filterEntries(entries: Entry[], filters: Filters, progress: Puzz
       (f.answer && f.answer !== e.answer)
     )
       return false;
-    if (f.progress) {
+    if (f.progress || f.review) {
       const { id, revision } = e.item.puzzle;
       const a = currentAttempt(progress, id, revision);
+      const m = mistakeFor(a);
+      if (f.review && (!m || (f.review === 'due' && !isDue(m, now)) ||
+        (f.review === 'later' && (m.due === null || isDue(m, now))) ||
+        (f.review === 'done' && m.due !== null))) return false;
       if (
         (f.progress === '未做' && a) ||
         (f.progress === '已完成' && !a?.completed) ||
-        (f.progress === '待复习' && a?.lastVerdict !== 'failure') ||
+        (f.progress === '待复习' && !isDue(m, now)) ||
         (f.progress === '尝试中' && (!a || a.completed))
       )
         return false;
@@ -192,6 +203,13 @@ export function filterEntries(entries: Entry[], filters: Filters, progress: Puzz
   if (f.order === 'easy') matches.sort((a, b) => a.level - b.level || a.steps - b.steps);
   else if (f.order === 'hard') matches.sort((a, b) => b.level - a.level || b.steps - a.steps);
   else if (f.order === 'id') matches.sort((a, b) => a.item.puzzle.id.localeCompare(b.item.puzzle.id));
+  else if (f.review && !terms.length) {
+    const record = (e: Entry) => mistakeFor(currentAttempt(progress, e.item.puzzle.id, e.item.puzzle.revision))!;
+    matches.sort((a, b) => {
+      const ma = record(a), mb = record(b);
+      return (ma.due ?? Infinity) - (mb.due ?? Infinity) || mb.count - ma.count;
+    });
+  }
   else if (terms.length) {
     const token = normalize(f.text);
     const rank = (x: Entry) =>

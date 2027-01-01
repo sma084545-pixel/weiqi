@@ -25,7 +25,7 @@ const engine=new KataGoEngine({executable:process.env.KATAGO_PATH??'/opt/katago/
 // The downloaded local app uses these two exact origins; no wildcard GitHub/localhost access.
 const server=createAnalysisServer(engine,origin,{additionalOrigins:['http://127.0.0.1:4190','http://localhost:4190'],...(profile==='extreme'?{ratePerMinute:2,aiRatePerMinute:4,globalPerMinute:6}:{})});
 const port=Number(process.env.PORT??4207);if(!Number.isInteger(port)||port<1||port>65535)throw Error('PORT invalid');
-server.listen(port,'0.0.0.0',()=>{console.log(JSON.stringify({event:'http_listening',port,engine:'KataGo',version:manifest.engine.version}));engine.start();});
+server.listen(port,process.env.HOST??'0.0.0.0',()=>{console.log(JSON.stringify({event:'http_listening',port,engine:'KataGo',version:manifest.engine.version}));engine.start();});
 let stopping=false;
 async function shutdown(){if(stopping)return;stopping=true;server.close();server.closeIdleConnections();await engine.stop();server.closeAllConnections();}
 process.on('SIGTERM',()=>{void shutdown();});process.on('SIGINT',()=>{void shutdown();});

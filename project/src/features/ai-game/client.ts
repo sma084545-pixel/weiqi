@@ -43,6 +43,6 @@ export async function requestAiMove(origin:string,request:AiMoveRequest,game:Gam
     if(timedOut)throw new AnalysisClientError('TIMEOUT',messages.TIMEOUT);
     if(signal.aborted)throw new DOMException('Aborted','AbortError');
     if(error instanceof AnalysisClientError)throw error;
-    throw new AnalysisClientError('NETWORK','暂时无法连接 AI。棋局已保存在本机，可以稍后重试；新着法需要联网。');
+    throw new AnalysisClientError('NETWORK','暂时无法连接 AI。棋局已保存在本机，可以稍后重试；新着法需要连接引擎。');
   }finally{clearTimeout(timer);signal.removeEventListener('abort',cancel);}
 }

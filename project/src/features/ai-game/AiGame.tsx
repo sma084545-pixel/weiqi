@@ -81,7 +81,7 @@ export function AiGame({projector=false,initial,storagePort,embedded=false,histo
   return <div className="full-game-page ai-game-page" data-testid="ai-game" data-view={game?'game':'setup'} data-phase={game?.phase??'setup'} data-move-count={game?.moves.length??0} data-turn={game?.toPlay??''} data-paused={paused} data-difficulty={options.difficulty}>
     <ConfirmDialog open={modal!==null} title={modal==='resign'?'确认认输':modal==='restart'?'重开 AI 对局':modal==='load'?'读取已保存 AI 对局':'导入 AI 续玩文件'} description={modal==='resign'?'本局会以你认输结束，之后可以正常复盘；不生成虚构的数子得分。':'这会替换当前页面棋局，建议先导出当前续玩文件。恢复的 AI 将保持暂停。'} confirmLabel={modal==='resign'?'确认我认输':modal==='restart'?'返回设置并重开':'确认替换当前棋局'} onClose={()=>{setModal(null);setIncoming(null);}} onConfirm={()=>{if(modal==='restart')again();else if(modal==='resign')apply(resignGame(match));else if(modal==='load')restore();else if(incoming){setMatch(incoming.match);setOptions(incoming.options);setPaused(true);setNotice('导入通过，AI 暂停；原始轮次与完整历史已恢复。');}setIncoming(null);setModal(null);}}/>
     <ConfirmDialog open={discard!==null} title="清除起始黑子后更改设置？" description="切换尺寸或改为空盘会清除已摆的起始黑子。取消可保留当前布局。" confirmLabel="确认清除并更改" onClose={()=>setDiscard(null)} onConfirm={()=>{if(discard)apply(discard.type==='size'?setBoardSize(match,discard.size,true):setSetupKind(match,discard.kind,true));setDiscard(null);}}/>
-    <section className="full-game-hero"><p><a href="#/home">← 返回学习入口</a></p><span className="module-kicker">完整围棋 · 与 AI 练习</span><h1>AI 对弈</h1><p>选择执色与练习强度，和真实 KataGo 轮流落子。支持悔棋、重做、滑动回看和本机续玩；新着法需要联网，赛后才开放胜率和候选分析。</p><p className="ai-difficulty-note">轻松、标准、挑战按搜索强度区分；极致使用更强模型。四档不对应人类段级位。默认9路、贴目0，可出现和棋。</p></section>
+    <section className="full-game-hero"><p><a href="#/home">← 返回学习入口</a></p><span className="module-kicker">完整围棋 · 与 AI 练习</span><h1>AI 对弈</h1><p>选择执色与练习强度，和真实 KataGo 轮流落子。支持悔棋、重做、滑动回看和本机续玩；新着法需要连接引擎，赛后才开放胜率和候选分析。</p><p className="ai-difficulty-note">轻松、标准、挑战按搜索强度区分；极致使用更强模型。四档不对应人类段级位。默认9路、贴目0，可出现和棋。</p></section>
     <section className="full-game-layout"><div className="full-board-panel"><div className="full-board-heading"><div><span>{game?.size??match.setup.size}路 · 贴目 {game?.komi??match.setup.komi}</span><h2>{game?'对局棋盘':'开局棋盘'}</h2></div><strong aria-live="polite">{status}</strong></div>
       {game&&<BoardDisplayTools context="ai" renderBoard={renderBoard} timeline={timeline} chat={<section className="ai-max-help"><h3>本局设置</h3><p>你执{color(options.humanColor)}；难度：{AI_DIFFICULTIES[options.difficulty].label}。</p><p>AI 思考时可暂停或撤回；历史局面只读。终局确认与赛后分析在主页面完成。</p></section>} status={status} turnActions={turnActions}/>}
       {renderBoard('full')}
@@ -106,6 +106,6 @@ export function AiGame({projector=false,initial,storagePort,embedded=false,histo
     </aside></section>
     {!viewing&&preview?.ok&&<ScoreDetails score={preview.value} captures={game!.captures} final={game?.phase==='finished'}/>}
     {game&&<KataGoReview analysis={review} size={game.size} index={history.index}/>}
-    <section className="full-game-about"><h2>用自己的节奏练习</h2><p>AI 新着法与赛后分析需要联网；棋谱回看、导出和已有存档保存在当前设备。服务休眠或繁忙时可暂停，不会丢弃已经下出的棋。没有倒计时、排名或连胜要求。</p><a href="#/route">返回学习路线</a></section>
+    <section className="full-game-about"><h2>用自己的节奏练习</h2><p>AI 新着法和赛后分析依赖引擎服务。Mac 整合版使用本机引擎，网页版需要联网。棋谱回看、导出和已有存档保存在当前设备。服务休眠或繁忙时可暂停，不会丢弃已经下出的棋。没有倒计时、排名或连胜要求。</p><a href="#/route">返回学习路线</a></section>
   </div>;
 }

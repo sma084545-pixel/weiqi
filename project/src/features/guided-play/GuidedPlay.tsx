@@ -84,6 +84,6 @@ export function GuidedPlay({projector=false,initialSession,storagePort,embedded=
     {!game&&<div className="guided-restore guided-actions"><button type="button" onClick={c.restore}>继续本机辅助棋局</button><button type="button" onClick={()=>fileInput.current?.click()}>导入辅助续玩</button></div>}
     <input hidden ref={fileInput} type="file" accept=".json,application/json" onChange={e=>{void readFile(e.target.files?.[0]);e.currentTarget.value='';}}/>
     {c.notice&&<p className="guided-notice" role="status">{c.notice}</p>}
-    <section className="full-game-about guided-about"><h2>练的是思考方式</h2><p>先问目标 → 数气 → 比较候选 → 自己落子 → 回想对手的回应。教学只解释可核实的局部变化，不给每手打分，不自动判断任意棋块死活。两个空点不等于两个受保护的独立真眼；没有两眼也不能一概判死，双活等情况存在。</p><p>本地教学与记录可在离线准备后使用；选择 KataGo 时，仅对手的新着法需要联网。失败不换手，不会自动切换对手。没有强制通关、计时或排名。</p><div className="guided-actions"><a href="#/route">回到学习路线</a><a href="#/play/ai">普通 AI 对弈</a><a href="#/play/free">自由双人对弈</a></div></section>
+    <section className="full-game-about guided-about"><h2>练的是思考方式</h2><p>先问目标 → 数气 → 比较候选 → 自己落子 → 回想对手的回应。教学只解释可核实的局部变化，不给每手打分，不自动判断任意棋块死活。两个空点不等于两个受保护的独立真眼；没有两眼也不能一概判死，双活等情况存在。</p><p>本地教学与记录可在离线准备后使用；选择 KataGo 时，仅对手的新着法需要连接引擎。失败不换手，不会自动切换对手。没有强制通关、计时或排名。</p><div className="guided-actions"><a href="#/route">回到学习路线</a><a href="#/play/ai">普通 AI 对弈</a><a href="#/play/free">自由双人对弈</a></div></section>
   </div>;
 }

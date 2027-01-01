@@ -2,6 +2,7 @@
 """Original, coordinate-authored course supplement. Never writes the frozen T09 bank."""
 from pathlib import Path
 import json
+from advanced_teaching import enrich, cards, takeaways
 R=Path(__file__).resolve().parents[1]
 RULE='GO-CLUB-AREA-1'
 def ident(id,kind):return dict(schemaVersion=1,id=id,revision=1,rulesetId=RULE,kind=kind)
@@ -18,7 +19,7 @@ def L(id,label,points,turn='B',captures=None,notes=None,outcome='',verdict='succ
 scenes=[]
 def S(n,i,title,prompt,position,interaction,choices=(),targets=(),tier='Practice',level=1,conditions=(),hints=None,expected=None,lines=(),explanation='',hand='',compare=None,libTargets=()):
  id=f'ADV-{n:02}-{i:02}'
- d=dict(**ident(id,'CourseScene'),lesson=n,tier=tier,level=level,title=title,prompt=prompt,goal=prompt,position=position,interaction=interaction,choices=list(choices),targets=[dict(at=pt(p),label=label) for p,label in targets],conditions=['显示的是完整棋盘，边界是真实盘边；本题新起点更早历史未知。',*conditions],hints=hints or ['先观察目标棋块、周围敌子和空点。','把连接、安全与题干指定的目标放在一起比较。',explanation],lines=list(lines),explanation=explanation,evidence=dict(basis='counted-points' if expected is not None else 'legal-lines' if lines else 'bounded-comparison',handCalculation=hand or explanation,covered=[c['id'] for c in choices]+[l['id'] for l in lines],humanReviewed=None,sourceIds=['BGA-SHAPE' if n==7 else 'BGA-CONCEPTS','BGA-DIRECTION' if n>=10 else 'ORIGINAL']))
+ d=dict(**ident(id,'CourseScene'),lesson=n,tier=tier,level=level,title=title,prompt=prompt,goal=prompt,position=position,interaction=interaction,choices=list(choices),targets=[dict(at=pt(p),label=label) for p,label in targets],conditions=['显示的是完整棋盘，边界是真实盘边；本题新起点更早历史未知。',*conditions],hints=hints or cards[id[4:]][:3],lines=list(lines),explanation=explanation,evidence=dict(basis='counted-points' if expected is not None else 'legal-lines' if lines else 'bounded-comparison',handCalculation=hand or explanation,covered=[c['id'] for c in choices]+[l['id'] for l in lines],humanReviewed=None,sourceIds=['BGA-SHAPE' if n==7 else 'BGA-CONCEPTS','BGA-DIRECTION' if n>=10 else 'ORIGINAL']))
  if expected is not None:d['expectedPoints']=list(map(pt,expected))
  if compare:d['comparison']=dict(label=compare[0],position=compare[1])
  if libTargets:d['libertyTargets']=[dict(at=pt(at),expected=list(map(pt,ps))) for at,ps in libTargets]
@@ -63,7 +64,7 @@ WW=[(1,1),(1,2),(1,3),(2,0),(2,1),(2,3),(3,0),(3,3),(4,0),(5,0),(5,1),(5,3),(6,1
 raceB=[(3,2),(4,2),(4,3)]+BW;raceW=[(4,4),(4,5)]+WW
 race=P('RACE-4-3',9,raceB,raceW)
 rb=[(2,2),(3,1),(4,1),(5,2)];rw=[(3,5),(4,6),(5,5)]
-raceline=L('outside-first','黑先收白外气',[(3,5),(2,2),(4,6),(3,1),(5,5)],captures=[0,0,0,0,2],outcome='黑第5手提白目标两子，黑目标仍有两口气。外墙保留，不把这一局部捕获叫作整盘获胜。')
+raceline=L('outside-first','黑先收白外气',[(3,5),(2,2),(4,6),(3,1),(5,5)],captures=[0,0,0,0,2],outcome='黑第五手提掉白方两子后，新空出的 E5 也成为黑气，黑目标共有三气。外墙保留，不把这一局部捕获叫作整盘获胜。')
 racecond=['仅比较中腹三颗黑子与相邻两颗白子；两块被外墙限制，无眼、无公气；外墙与外部不参与救援。','目标是先提掉指定目标，不是判整盘赢家。外部着法未列入题目结论。']
 S(9,2,'4气对3气，谁先提目标','在给定封闭条件下，黑先行应选择哪一个判断？',race,'choice',[C('B','Black wins · 黑先提目标','success','这道无眼无公气题，黑目标4气、白目标3气，给定5手线先提白；不是整盘胜负。'),C('W','White wins · 白先提目标','failure','所给收外气线中，白未能先占完黑方4口气。'),C('D','Depends · 仅凭数字永远不能算','suboptimal','一般局面要看条件；本题已给出封闭、无眼、无公气与无外援条件，可以核对具体线。')],targets=[((4,2),'4气黑目标'),((4,5),'3气白目标')],lines=[raceline],conditions=racecond,libTargets=[((4,2),rb),((4,5),rw)],explanation='先数双方气，再找公气、眼和能否增气，最后看轮次。只背“4大于3”不适用于任意对杀。')
 equalB=P('RACE-EQUAL-B',9,raceB,raceW+[(2,2)])
@@ -125,9 +126,11 @@ meta={7:('好形与坏形','Shape & Efficiency','用更少的棋完成连接、�
 concepts={7:[('shape','位置关系与效率','连接、气、发展空间和投入的子数一起看。7气与8气是具体事实，不等于自动判活。',1),('patterns','尖、飞、跳与虎','尖是斜一步；小飞横二竖一，飞是斜向展开的泛称；一间跳隔一点；虎口三面围护。点名称可用来讨论，能否连接仍须验算。',5),('bad-shape','空三角、团子、棒形与重复','空三角常让气与空间重叠；团子和被逼成的长棒可能笨重。直线连接本身不是坏形，救棋、做眼或切断时紧凑形也可能必要。',6)],8:[('scan','先扫描，不是见子就打吃','Atari → Cut → Capture → Weakness：观察威胁、切点、可提棋，也看自己的弱点。',1),('ladder','征子：沿完整盘面看','每次从正确一侧打吃，让对方在延长后仍受限制；方向错误或外援接上，原结论可变。',2),('net','枷：先封逃路','枷不必每手打吃。先限制出口，再核查不同逃法。',3),('snap','倒扑：提后重新数气','看似送子，可能让对方提后整块只剩一气。先提敌再查己气；与劫回提分别检查。',4)],9:[('count','双方气、公气与外气','先列空点集合再取交集。黑独有、白独有、公气用文字和标记分别指出，不能重复算作同一块两口气。',4),('turn','先手必须真的重算','同一布局黑先与白先分别合法重放，结论才有依据。',3),('eyes','眼改变气的使用方式','受保护真眼不是普通外气。先看吃入是否合法，不引入复杂眼对杀公式。',7)],10:[('weak','弱棋看多种证据','缺眼、无根据、周围敌子、联络困难和逃路受限都是提示。以这张完整13路的三个候选比较，不能对任意棋盘自动评级。',1),('strong','强棋不是理想强杀目标','本题的两眼结构已明确，直接填眼被规则拒绝。强棋周边仍可能有收官价值，不能把原则理解成永不靠近。',2),('purpose','攻击为了什么','可能要连接自己、拓展空间、限制对方或取得先手。是否全盘划算仍需比较代价。',4)],11:[('corners','为什么常从角开始','真实角有两条盘边、边有一条，中腹没有。少量自有边界可以借角限制同样大小空区，但仍须防侵入。',1),('big','大场看双方价值','不只看空地，还看双方都想发展的方向和新棋能否安定；早期势力不是确定实地。',2),('urgent','先急所，再比较大场','一气目标是明确急迫证据；有意识弃子须说明补偿。局部稳定才讨论脱先。',3)],12:[('corner','先形成角部计划','占角后可守角；对手占角后可挂角，不必急着接触战。',2),('side','沿边发展，留意轻重','拆边让棋子分担任务；太紧重复、太远有切断风险。',4),('joseki','为什么靠、扳、连接','只学一个原创四手接触示例。它不是固定定式，更不是全局唯一答案；解释双方连接方向，未确认实地不编目数。',3)]}
 for n,(title,en,goal,q,summ) in meta.items():
  ids=[s['id'] for s in scenes if s['lesson']==n]
- lessons.append(dict(**ident(f'STAGE-{n:02}','CourseLesson'),number=n,title=title,english=en,goal=goal,question=q,introSceneId=f'ADV-{n:02}-'+{7:'01',8:'04',9:'03',10:'04',11:'03',12:'01'}[n],concepts=[dict(id=id,title=t,text=txt,sceneId=f'ADV-{n:02}-{i:02}',takeaway='先观察，再比较；题目结论只在给定目标和条件下成立。') for id,t,txt,i in concepts[n]],guidedSceneIds=[f'ADV-{n:02}-{i:02}' for i in ({7:[4],8:[2,3,4],9:[5,6],10:[4],11:[3],12:[3]}[n])],sceneIds=ids,summary=summ))
+ lessons.append(dict(**ident(f'STAGE-{n:02}','CourseLesson'),number=n,title=title,english=en,goal=goal,question=q,introSceneId=f'ADV-{n:02}-'+{7:'01',8:'04',9:'03',10:'04',11:'03',12:'01'}[n],concepts=[dict(id=id,title=t,text=txt,sceneId=f'ADV-{n:02}-{i:02}',takeaway=takeaways[id]) for id,t,txt,i in concepts[n]],guidedSceneIds=[f'ADV-{n:02}-{i:02}' for i in ({7:[4],8:[2,3,4],9:[5,6],10:[4],11:[3],12:[3]}[n])],sceneIds=ids,summary=summ))
 sources=[dict(id='BGA-SHAPE',title='BGA · Tesuji And Katachi',url='https://britgo.org/bgj/00805.html',accessed='2026-10-24',use='只借鉴气、空三角与效率的概念；本包棋形、题目、表达与代码原创；不复制原文图或定式。'),dict(id='BGA-CONCEPTS',title='BGA · How to Play',url='https://www.britgo.org/intro/intro2.html',accessed='2026-10-24',use='核对正交连接、气与眼；该页面的计分不是本项目规则，不引入其提子加分。'),dict(id='BGA-DIRECTION',title='BGA · An Example Game',url='https://britgo.org/intro/intro3.html',accessed='2026-10-24',use='核对通过提子威胁发展、连接与分断的教学观察；不复制其棋谱与课效。'),dict(id='ORIGINAL',title='本项目原创坐标与独立核算',url='',accessed='2026-10-24',use='人工式逐点推导由模型完成，不是人类教师审核。自动规则重放与结构检查另列，未作通用死活证明。')]
 bundle=dict(**ident('ADVANCED-COURSES-07-12','AdvancedCourseBundle'),lessons=lessons,scenes=scenes,sources=sources)
 assert len(scenes)==37 and len(lessons)==6
+follow_up=enrich(bundle)
+(R/'content/advanced-courses/teachback.json').write_text(json.dumps(follow_up,ensure_ascii=False,indent=2)+'\n')
 out=R/'content/advanced-courses/bundle.json';out.write_text(json.dumps(bundle,ensure_ascii=False,indent=2)+'\n')
 print(json.dumps({'lessons':len(lessons),'scenes':len(scenes),'byLesson':{str(n):len([s for s in scenes if s['lesson']==n]) for n in meta}},ensure_ascii=False))
