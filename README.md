@@ -22,7 +22,8 @@
 ## 选择下载包
 
 - Apple 芯片 Mac 使用 **Weiqi-0.31.0-Mac-arm64.zip**。解压后双击「启动围棋社.command」，本机双引擎和运行环境随包提供。
-- 已安装 Node.js 的电脑使用 **go-club-0.31.0-pages.1-app.zip**。在解压目录执行 `node dist-server/server.mjs`，打开 http://127.0.0.1:4190/ 。支持本机房间服务。只在信任的局域网使用，关闭服务按 Control + C。
+- 已安装 Node.js 的电脑使用 [轻量运行版](https://github.com/sma084545-pixel/weiqi/releases/download/v0.31.0-pages.1/go-club-0.31.0-pages.1-app.zip)。进入解压后的 `go-club` 目录，Chrome 等浏览器执行 `node dist-server/server.mjs`，打开 http://127.0.0.1:4190/ 。只在信任的局域网使用，关闭服务按 Control + C。
+- Safari / WebKit 限制访问 4190。请在同一目录执行 `node start-webkit.mjs`，打开 http://127.0.0.1:4191/ 。兼容入口提供本机教学、对弈与房间服务。AI 对弈及分析请用官网或 Mac 整合版。换地址前先备份旧进度，详见[轻量版说明](packaging/light/先读我.md)。
 - 静态站点包 **Weiqi-0.31.0-web.zip** 含当前网页及离线资源。GitHub 自动提供的 Source code 包含整个仓库，在 [project/](project/) 内编译。旧 [source/](source/) 只保留历史分卷。
 
 网页的公网房间、KataGo 对弈和引擎分析依赖独立服务，遇到休眠、繁忙或限流时可以稍后重试。课程、同屏双人、本地教学机器人、题库和手动复盘不依赖云端。模型建议仅用于练习，未按人类段位标定。
