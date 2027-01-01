@@ -6,7 +6,7 @@ import {displayCoord,parseCoord} from '../../src/core/coordinates';
 import {validateContent} from '../../src/core/validation';
 
 export class ApiError extends Error {
-  constructor(public code:string,public status:number,message:string,public field?:string){super(message);}
+  constructor(public code:string,public status:number,message:string,public field?:string,public retryAfter?:number){super(message);}
 }
 function invalid(field:string,message='棋局格式不正确，请重新选择已结束的对局。'):never {throw new ApiError('INVALID_REQUEST',400,message,field);}
 const object=(value:unknown):value is Record<string,unknown>=>Boolean(value)&&typeof value==='object'&&!Array.isArray(value);

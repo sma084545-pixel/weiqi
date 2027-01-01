@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import type {AnalysisHealth,ReviewAnalysisResponse} from '../../src/core/analysis/contract';
 import {ApiError,normalizeAnalysis,type PreparedAnalysis} from './position';
 
-type Job={id:string;prepared:PreparedAnalysis;started:number;resolve:(v:ReviewAnalysisResponse)=>void;reject:(e:unknown)=>void;timer:ReturnType<typeof setTimeout>;signal?:AbortSignal;abort:()=>void;settled:boolean;cleanup?:ReturnType<typeof setTimeout>};
+type Job={onStart?:()=>void;id:string;prepared:PreparedAnalysis;started:number;resolve:(v:ReviewAnalysisResponse)=>void;reject:(e:unknown)=>void;timer:ReturnType<typeof setTimeout>;signal?:AbortSignal;abort:()=>void;settled:boolean;cleanup?:ReturnType<typeof setTimeout>};
 export interface EngineOptions {executable:string;args:string[];version:string;model:string;internalModelName?:string;maxVisits:number;maxQueue:number;timeoutMs:number;startupTimeoutMs:number;restartDelayMs?:number;cancelGraceMs?:number;log?:(event:string,data?:Record<string,unknown>)=>void;}
 
 /** One persistent JSON analysis subprocess, one in-flight search, bounded FIFO. */
@@ -68,12 +68,19 @@ export class KataGoEngine {
     this.failures++;this.status='restarting';this.log('engine_restart',{attempt:this.failures});
     this.restartTimer=setTimeout(()=>this.launch(),Math.min(30_000,(this.options.restartDelayMs??1500)*2**Math.min(5,this.failures-1)));
   }
-  analyze(prepared:PreparedAnalysis,signal?:AbortSignal):Promise<ReviewAnalysisResponse>{
+  /** A full queue frees one slot at the end of the active search, not at a rate-window boundary. */
+  private busyRetrySeconds(){
+    const job=this.active;
+    if(!job||job.settled)return 1;
+    const settings=job.prepared.query.overrideSettings as {maxTime?:number}|undefined;
+    return Math.max(1,Math.ceil((settings?.maxTime??3)-(Date.now()-job.started)/1000));
+  }
+  analyze(prepared:PreparedAnalysis,signal?:AbortSignal,onStart?:()=>void):Promise<ReviewAnalysisResponse>{
     if(this.status!=='ready')return Promise.reject(new ApiError('NOT_READY',503,'引擎正在启动或恢复，请稍后手动重试。'));
-    if(this.active&&this.queue.length>=this.options.maxQueue)return Promise.reject(new ApiError('BUSY',429,'分析服务正忙，请稍后再试。'));
+    if(this.active&&this.queue.length>=this.options.maxQueue)return Promise.reject(new ApiError('BUSY',429,'分析服务正忙，请稍后再试。',undefined,this.busyRetrySeconds()));
     if(signal?.aborted)return Promise.reject(new ApiError('CANCELLED',499,'已取消本次分析。'));
     return new Promise((resolve,reject)=>{
-      const job:Job={id:randomUUID(),prepared,started:0,resolve,reject,signal,settled:false,abort:()=>{},timer:undefined as never};
+      const job:Job={onStart,id:randomUUID(),prepared,started:0,resolve,reject,signal,settled:false,abort:()=>{},timer:undefined as never};
       job.abort=()=>this.cancel(job,new ApiError('CANCELLED',499,'已取消本次分析。'));
       job.timer=setTimeout(()=>this.cancel(job,new ApiError('TIMEOUT',504,'本次分析等待过久，已停止计算；可以稍后重试。')),this.options.timeoutMs);
       signal?.addEventListener('abort',job.abort,{once:true});this.queue.push(job);this.pump();
@@ -90,7 +97,7 @@ export class KataGoEngine {
   private pump(){
     if(this.status!=='ready'||this.active||!this.queue.length)return;
     const job=this.queue.shift()!;if(job.settled){this.pump();return;}
-    this.active=job;job.started=Date.now();this.send({...job.prepared.query,id:job.id});
+    this.active=job;job.onStart?.();job.started=Date.now();this.send({...job.prepared.query,id:job.id});
   }
   private receive(raw:Record<string,unknown>){
     const job=this.active;if(!job||raw.id!==job.id)return;

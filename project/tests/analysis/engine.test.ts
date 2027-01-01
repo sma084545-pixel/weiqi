@@ -33,7 +33,14 @@ describe('bounded process transport (explicit development test double)',()=>{
     expect((await post({...body(),positionId:'x'.repeat(MAX_BODY_BYTES)})).status).toBe(413);
     const unfinished=body();unfinished.game.events=[];expect((await post(unfinished)).status).toBe(409);
     const ok=await post(body());expect(ok.status).toBe(200);expect((await ok.json()).engine.name).toBe('KataGo');
-    const limited=await post(body());expect(limited.status).toBe(429);expect(limited.headers.get('Retry-After')).toBe('60');expect((await fetch(base+'/healthz')).status).toBe(200);
+    // Invalid requests, rejected games and validated hits do not consume search slots.
+    const cached=await post(body());expect(cached.status).toBe(200);expect(cached.headers.get('X-Analysis-Source')).toBe('cache');
+    for(const komi of [1,2,3]){const other=body();other.game.komi=komi;expect((await post(other)).status).toBe(200);}
+    const extra=body();extra.game.komi=4;
+    const limited=await post(extra);expect(limited.status).toBe(429);
+    expect(Number(limited.headers.get('Retry-After'))).toBeGreaterThan(0);
+    expect(Number(limited.headers.get('Retry-After'))).toBeLessThanOrEqual(15);
+    expect((await fetch(base+'/healthz')).status).toBe(200);
    }finally{s.closeAllConnections();await new Promise<void>(r=>s.close(()=>r()));}
  });
 });

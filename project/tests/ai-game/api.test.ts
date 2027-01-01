@@ -2,7 +2,7 @@ import {describe,it,expect,afterEach} from 'vitest';
 import {APP_VERSION} from '../../src/core/version';
 import {fileURLToPath} from 'node:url';
 import {KataGoEngine} from '../../server/analysis/engine';
-import {createAnalysisServer} from '../../server/analysis/http';
+import {createAnalysisServer,LOCAL_APP_ORIGINS} from '../../server/analysis/http';
 import {prepareAiMove,selectAiMove} from '../../server/analysis/ai';
 import {prepareAnalysis} from '../../server/analysis/position';
 import type {ReviewAnalysisResponse} from '../../src/core/analysis/contract';
@@ -34,11 +34,11 @@ describe('AI endpoint validates history and limits without changing ordinary rev
 const engines:KataGoEngine[]=[];
 afterEach(async()=>{await Promise.all(engines.splice(0).map(e=>e.stop()));});
 describe('AI HTTP transport with explicit development engine fixture',()=>{
-  it('optionally permits only the two exact local app origins, not other ports or github.io sites',async()=>{
+  it('optionally permits only the four exact local app origins, not other ports or github.io sites',async()=>{
     const e=new KataGoEngine({executable:process.execPath,args:[],version:'test',model:'test',maxVisits:64,maxQueue:2,timeoutMs:500,startupTimeoutMs:500});
-    const s=createAnalysisServer(e,'https://sma084545-pixel.github.io',{additionalOrigins:['http://127.0.0.1:4190','http://localhost:4190']});await new Promise<void>(r=>s.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${(s.address() as {port:number}).port}`;
-    try{for(const origin of ['http://127.0.0.1:4190','http://localhost:4190']){const res=await fetch(url+'/api/ai-move',{method:'OPTIONS',headers:{Origin:origin,'Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'content-type'}});expect(res.status).toBe(204);expect(res.headers.get('Access-Control-Allow-Origin')).toBe(origin);}
-      for(const origin of ['http://127.0.0.1:4191','https://other.github.io'])expect((await fetch(url+'/readyz',{headers:{Origin:origin}})).status).toBe(403);
+    const s=createAnalysisServer(e,'https://sma084545-pixel.github.io',{additionalOrigins:LOCAL_APP_ORIGINS});await new Promise<void>(r=>s.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${(s.address() as {port:number}).port}`;
+    try{for(const origin of ['http://127.0.0.1:4190','http://localhost:4190','http://127.0.0.1:4191','http://localhost:4191']){const res=await fetch(url+'/api/ai-move',{method:'OPTIONS',headers:{Origin:origin,'Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'content-type'}});expect(res.status).toBe(204);expect(res.headers.get('Access-Control-Allow-Origin')).toBe(origin);}
+      for(const origin of ['http://127.0.0.1:4192','http://localhost:4192','https://other.github.io'])expect((await fetch(url+'/readyz',{headers:{Origin:origin}})).status).toBe(403);
     }finally{s.closeAllConnections();await new Promise<void>(r=>s.close(()=>r()));}
   });
   it('real HTTP route, exact-origin CORS, separate review gate, budgets, limits and ready capabilities',async()=>{
@@ -51,7 +51,9 @@ describe('AI HTTP transport with explicit development engine fixture',()=>{
       const post=(d:unknown,path='/api/ai-move')=>fetch(url+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
       expect((await post({...body(),game:{...body().game,events:[]},reviewIndex:0,aiColor:undefined,difficulty:undefined},'/api/analyze')).status).toBe(409);
       for(const difficulty of ['relaxed','standard','challenge']){const res=await post(body(difficulty)),data=await res.json();expect(res.status).toBe(200);expect(data.engine.name).toBe('KataGo');expect(data.engine.maxVisits).toBe(({relaxed:8,standard:24,challenge:64} as any)[difficulty]);expect('candidates' in data).toBe(false);expect('blackScoreLead' in data).toBe(false);}
-      expect((await post(body())).status).toBe(429);
+      const cached=await post({...body(),positionId:'new-client'});expect(cached.status).toBe(200);expect(cached.headers.get('X-Analysis-Source')).toBe('cache');expect((await cached.json()).positionId).toBe('new-client');
+      const limited=await post(body('standard',9));expect(limited.status).toBe(429);
+      expect((await limited.json()).error.code).toBe('RATE_LIMITED');expect(Number(limited.headers.get('Retry-After'))).toBeGreaterThan(0);expect(Number(limited.headers.get('Retry-After'))).toBeLessThanOrEqual(20);
       const forbidden=await fetch(url+'/api/ai-move',{method:'POST',headers:{Origin:'https://other.github.io','Content-Type':'application/json'},body:JSON.stringify(body())});expect(forbidden.status).toBe(403);
     }finally{server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));}
   });

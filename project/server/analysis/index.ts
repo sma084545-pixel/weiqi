@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {KataGoEngine} from './engine';
-import {createAnalysisServer} from './http';
+import {createAnalysisServer,LOCAL_APP_ORIGINS} from './http';
 import {EXTREME_MODEL} from '../../src/core/analysis/ai-contract';
 import {verifyPinnedModel} from './model-integrity';
 
@@ -22,8 +22,8 @@ if(profile==='extreme')await verifyPinnedModel(modelPath,manifest.model.sha256);
 const engine=new KataGoEngine({executable:process.env.KATAGO_PATH??'/opt/katago/katago',args:['analysis','-config',process.env.KATAGO_CONFIG??resolve(appRoot,profile==='extreme'?'analysis-engine/analysis-extreme.cfg':'analysis-engine/analysis.cfg'),'-model',modelPath,'-quit-without-waiting'],
   version:manifest.engine.version,model:manifest.model.name,internalModelName:manifest.model.internalName,maxVisits,maxQueue:profile==='extreme'?1:2,timeoutMs:90_000,startupTimeoutMs:180_000,
   log:(event,data)=>console.log(JSON.stringify({event,...data,at:new Date().toISOString()}))});
-// The downloaded local app uses these two exact origins; no wildcard GitHub/localhost access.
-const server=createAnalysisServer(engine,origin,{additionalOrigins:['http://127.0.0.1:4190','http://localhost:4190'],...(profile==='extreme'?{ratePerMinute:2,aiRatePerMinute:4,globalPerMinute:6}:{})});
+// Keep the normal and WebKit package origins explicit. No localhost or site wildcards.
+const server=createAnalysisServer(engine,origin,{additionalOrigins:LOCAL_APP_ORIGINS,behindRender:process.env.RENDER==='true'});
 const port=Number(process.env.PORT??4207);if(!Number.isInteger(port)||port<1||port>65535)throw Error('PORT invalid');
 server.listen(port,process.env.HOST??'0.0.0.0',()=>{console.log(JSON.stringify({event:'http_listening',port,engine:'KataGo',version:manifest.engine.version}));engine.start();});
 let stopping=false;

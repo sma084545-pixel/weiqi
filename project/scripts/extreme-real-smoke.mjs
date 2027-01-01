@@ -11,15 +11,15 @@ const take=r=>{assert.equal(r.ok,true,JSON.stringify(r));return r.value;};
 const pos=(size,stones=[],toPlay='B')=>({schemaVersion:1,id:'TEST-EXTREME-'+size,revision:1,rulesetId:'GO-CLUB-AREA-1',kind:'Position',size,stones,toPlay,historyPolicy:'fresh-setup',history:null});
 const start=p=>take(rules.startGame(p,{mode:'full-game',gameId:'TEST-EXTREME',komi:0}));
 const body=(g,id)=>({schemaVersion:1,positionId:id,aiColor:g.toPlay,difficulty:'extreme',game:{setup:g.setup,komi:g.komi,events:g.moves}});
-// Retry only the developer test after a measured 429, at most twice. The product never auto-retries.
+// This smoke check respects the actual server delay and stops after two retries.
 async function post(payload,path='/api/ai-move'){
  for(let n=0;n<3;n++){
   const at=Date.now(),r=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json',Origin:origin},body:typeof payload==='string'?payload:JSON.stringify(payload),signal:AbortSignal.timeout(100_000)});const value=await r.json();
   if(r.status!==429||n===2)return {status:r.status,value,httpMs:Date.now()-at};
-  checks.push({name:'observed-bounded-rate-limit',status:'passed',code:value.error?.code,retryAfter:r.headers.get('Retry-After')});await new Promise(r=>setTimeout(r,61_000));
+  checks.push({name:'observed-bounded-rate-limit',status:'passed',code:value.error?.code,retryAfter:r.headers.get('Retry-After')});const waitSeconds=Number(r.headers.get('Retry-After')??60);assert.ok(waitSeconds>0&&waitSeconds<=60);await new Promise(resolve=>setTimeout(resolve,waitSeconds*1000));
  }
 }
-for(const o of [origin,'http://127.0.0.1:4190','http://localhost:4190']){const r=await fetch(base+'/api/ai-move',{method:'OPTIONS',headers:{Origin:o,'Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'content-type'}});assert.equal(r.status,204);assert.equal(r.headers.get('Access-Control-Allow-Origin'),o);}
+for(const o of [origin,'http://127.0.0.1:4190','http://localhost:4190','http://127.0.0.1:4191','http://localhost:4191']){const r=await fetch(base+'/api/ai-move',{method:'OPTIONS',headers:{Origin:o,'Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'content-type'}});assert.equal(r.status,204);assert.equal(r.headers.get('Access-Control-Allow-Origin'),o);}
 assert.equal((await fetch(base+'/readyz',{headers:{Origin:'https://other.github.io'}})).status,403);checks.push({name:'exact-public-local-cors-and-rejection',status:'passed'});
 let forced;
 for(const size of [5,9,13,19]){

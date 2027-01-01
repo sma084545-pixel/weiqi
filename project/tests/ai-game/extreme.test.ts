@@ -45,7 +45,7 @@ describe('extreme is a pinned separate model, never an automatic fallback',()=>{
     const health=await(await fetch(url+'/readyz')).json();expect(health.aiDifficulties).toEqual(strong?['extreme']:['relaxed','standard','challenge']);
     const result=await fetch(url+'/api/ai-move',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req)});
     expect(result.status).toBe(strong?200:409);const data=await result.json();
-    if(strong){expect(data.engine.model).toBe(EXTREME_MODEL.name);expect(data.candidates).toBeUndefined();expect(data.blackWinrate).toBeUndefined();expect(compute.mock.calls[0][0].query).toMatchObject({maxVisits:64,overrideSettings:{maxTime:30}});
+    if(strong){expect(data.engine.model).toBe(EXTREME_MODEL.name);expect(data.candidates).toBeUndefined();expect(data.blackWinrate).toBeUndefined();expect(compute.mock.calls[0][0].query).toMatchObject({maxVisits:64,overrideSettings:{maxTime:8}});
      const wrong=await fetch(url+'/api/ai-move',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...req,difficulty:'challenge'})});expect(wrong.status).toBe(409);expect(compute).toHaveBeenCalledTimes(1);
     }else{expect(data.error.code).toBe('MODEL_UNAVAILABLE');expect(compute).not.toHaveBeenCalled();}
    }finally{s.closeAllConnections();await new Promise<void>(r=>s.close(()=>r()));}

@@ -14,6 +14,9 @@ export function prepareAiMove(input:unknown,serverMaxVisits=64){
   const visits=Math.max(1,Math.min(serverMaxVisits,AI_DIFFICULTIES[req.difficulty].visits));
   const prepared=prepareAnalysis({schemaVersion:req.schemaVersion,positionId:req.positionId,game:req.game,reviewIndex:Array.isArray(events)?events.length:-1},visits,'ai-move');
   if(prepared.state.toPlay!==req.aiColor)throw new ApiError('NOT_AI_TURN',409,'当前不是 AI 的轮次，原棋局保持不变。');
+  // The visit count remains a ceiling. A slow CPU must still return the searched result
+  // promptly in play. Manual review keeps the full model-specific time budget.
+  prepared.query.overrideSettings={maxTime:({relaxed:3,standard:5,challenge:10,extreme:8})[req.difficulty]};
   return {request:req,prepared};
 }
 
