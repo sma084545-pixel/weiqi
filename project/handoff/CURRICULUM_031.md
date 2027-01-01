@@ -58,4 +58,4 @@ pnpm exec playwright test --workers=3
 
 执行 pnpm build:pages 会生成使用原站服务配置的静态文件，本身不会发布。Mac 构建使用 VITE_KATAGO_API_ORIGIN=http://127.0.0.1:4281 和 VITE_KATAGO_EXTREME_API_ORIGIN=http://127.0.0.1:4282，另执行 pnpm build:analysis。部署前核对各自 dist/version.json。不要把含本机服务地址的版本直接上传为公网版。启动器模板在 scripts/start-curriculum-mac.command。
 
-本轮未推送到远端，未进行实际课堂试教、专业棋手逐题审稿或实体手机验证。
+[在线学习路线](https://sma084545-pixel.github.io/weiqi/#/route) · [0.31.0 下载页](https://github.com/sma084545-pixel/weiqi/releases/tag/v0.31.0-pages.1)。未进行实际课堂试教、专业棋手逐题审稿或实体手机验证。

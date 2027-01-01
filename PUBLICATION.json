@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "id": "GITHUB-PAGES-PUBLICATION",
-  "revision": 51,
+  "revision": 52,
   "rulesetId": "GO-CLUB-AREA-1",
-  "resultVersion": "0.30.0-pages.1",
-  "programVersion": "0.30.0",
+  "resultVersion": "0.31.0-pages.1",
+  "programVersion": "0.31.0",
   "siteUrl": "https://sma084545-pixel.github.io/weiqi/",
   "sourceDirectory": "project/",
   "formalPuzzles": 30,
   "terminalFixtures": 6,
   "microLessonPrimarySlides": 25,
-  "routeStages": 12,
+  "routeStages": 30,
   "advancedLessons": 6,
   "advancedScenes": 37,
   "boardStarPoints": true,
@@ -53,14 +53,14 @@
       "sha256": "26ae2d10fc5b45982ae4f4f593aaa93b781d4ff63a8bfe2166bc392d01cc9b50"
     },
     {
-      "path": "assets/index-AVqFHfiD.css",
-      "bytes": 173924,
-      "sha256": "7ea98e829eefcfc8bd9b2faffa7ac206925e609fbf674fbb83b15abba98fe2a0"
+      "path": "assets/index-CJmMGFzr.js",
+      "bytes": 1806273,
+      "sha256": "4ca8bcbe7c5e8c7a324808e5b7b049706933db5c48a6175d6e1cb54868159a31"
     },
     {
-      "path": "assets/index-CNE4JEw9.js",
-      "bytes": 1552809,
-      "sha256": "52fde98ea6586622440eade4bc98159f7f6f5f4a0e64dfb7112e7b49dcc9756b"
+      "path": "assets/index-COSOlPkk.css",
+      "bytes": 196053,
+      "sha256": "b0b02084d6861e7cf93baa813b0b9d30a5d484511ede6c7e19498e2fd816ed2c"
     },
     {
       "path": "content/formal-content-v1.json",
@@ -75,7 +75,7 @@
     {
       "path": "index.html",
       "bytes": 640,
-      "sha256": "92aed378a332d520f8fee6c5114e4c5a73f141f3e43dab89babe596f830e511a"
+      "sha256": "111a110bf03915ae21bccfd2ac4f1ed71b00e2e78fab1a7e595fffde209a49af"
     },
     {
       "path": "materials/t13/territory-counting-card.md",
@@ -90,7 +90,7 @@
     {
       "path": "offline-assets.json",
       "bytes": 411,
-      "sha256": "7a4eebb0cee774462ed3c224f7dca27c98560754ac261274f2619dcb9accf613"
+      "sha256": "33259bd3dca005dd5f61c00a152bbd2520522f2fbd562da538ce276b40402a89"
     },
     {
       "path": "offline.html",
@@ -99,16 +99,16 @@
     },
     {
       "path": "sw.js",
-      "bytes": 3694,
-      "sha256": "b5a5138d5249821f7af1fcefb46758b05f1413eb068d16897b089616a1b5b3db"
+      "bytes": 3794,
+      "sha256": "3fe1ffb0aed93588eb2fa24c3f6cf257533601f9e86a8a3d58a52bc9baf65495"
     },
     {
       "path": "version.json",
       "bytes": 569,
-      "sha256": "11b7199850f38d6929be491cf058c8587eb7b04bd3dafc0603e1c08750b0cc78"
+      "sha256": "10c5a1af598f72b17f8e7ee9cde94f598111b77a62bf40e2c9e48a4caabe6656"
     }
   ],
-  "sourceManifestSha256": "326e2d9f9e945352176aacf1560b2d0464240eecdfa9e6a3acdca5537b43f70d",
+  "sourceManifestSha256": "30449b3e1f785aeaf16712b2a7e94f3e6272359242e37a69256fe3e223b9626f",
   "interactiveReview": true,
   "reviewVariationTree": true,
   "reviewSetupMode": true,
@@ -131,5 +131,17 @@
     60
   ],
   "practiceTopics": 16,
-  "practiceTags": 86
+  "practiceTags": 86,
+  "extendedLessons": 18,
+  "extendedExamples": 38,
+  "extendedVariations": 80,
+  "connectionExamples": 15,
+  "focusExplanations": 148,
+  "endgameExercises": 60,
+  "endgameLines": 123,
+  "guidedGames": 15,
+  "gameStudyStops": 89,
+  "clubActivities": 12,
+  "reviewNotebook": true,
+  "releaseUrl": "https://github.com/sma084545-pixel/weiqi/releases/tag/v0.31.0-pages.1"
 }

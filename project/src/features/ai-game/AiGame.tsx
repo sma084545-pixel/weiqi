@@ -61,7 +61,7 @@ export function AiGame({projector=false,initial,storagePort,embedded=false,histo
     const result=humanMove(match,options,at);if(!result.ok)moveGate.current=false;
     else setPaused(false);apply(result);
   };
-  const travel=(direction:'undo'|'redo',round=false)=>{stop();const count=match.game?.moves.length??0;if(direction==='undo'&&count<=historyFloor){setNotice('已到分支起点，原棋谱保留。');return;}apply(travelAiHistory(match,options,direction,round&&count-historyFloor>=2));};
+  const travel=(direction:'undo'|'redo',round=false)=>{stop();const count=match.game?.moves.length??0;if(direction==='undo'&&count<=historyFloor){setNotice('已到分支起点，原棋谱保留。');return;}apply(travelAiHistory(match,options,direction,round&&(direction==='redo'||count-historyFloor>=2)));};
   const goTo=(n:number)=>{stop();history.goTo(n);};
   const again=()=>{opponent.cancel();setMatch(emptyAiMatch());setPaused(false);setNotice('请选择新一局的设置。');setModal(null);};
   const start=()=>{if(options.difficulty==='extreme'&&!serviceOrigin){setNotice('极致服务尚未启用。可先选择其他三档；现有棋局与存档不受影响。');return;}const r=startAiGame(match);if(r.ok)setPaused(false);apply(r);};

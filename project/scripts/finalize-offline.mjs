@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {cp,mkdir,readdir,readFile,writeFile} from 'node:fs/promises';
 import {join,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -16,5 +17,9 @@ const included=new Set(['index.html','offline.html','app.webmanifest','content/f
 for(const path of await walk(join(dist,'assets')))included.add(relative(dist,path).split('\\').join('/'));
 const resources=[...included].sort().map(path=>`./${path}`);
 await writeFile(join(dist,'offline-assets.json'),JSON.stringify({schemaVersion:1,version:pkg.version,resources},null,2)+'\n');
-const worker=await readFile(join(dist,'sw.js'),'utf8');await writeFile(join(dist,'sw.js'),worker.replaceAll('__APP_VERSION__',pkg.version));
+const digest=createHash('sha256');
+for(const resource of resources) digest.update(resource).update(await readFile(join(dist,resource)));
+const buildKey=digest.digest('hex').slice(0,16);
+const worker=await readFile(join(dist,'sw.js'),'utf8');
+await writeFile(join(dist,'sw.js'),worker.replaceAll('__APP_VERSION__',pkg.version).replaceAll('__ASSET_REVISION__',buildKey));
 console.log(`Offline bundle ${pkg.version}: ${resources.length} required resources.`);
